@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "about": "Values a working sensor cannot produce. Marked readings are shown in the app and left out of training windows. Mirrored in app/lib/services/quality/reading_rules.dart; a Dart test fails if the two differ.",
+  "rules": {
+    "rpm": {"min": 0, "max": 10000, "max_step_per_s": 10000},
+    "speed": {"min": 0, "max": 250, "max_step_per_s": 40},
+    "load": {"min": 0, "max": 100},
+    "throttle": {"min": 0, "max": 100},
+    "relativeThrottle": {"min": 0, "max": 100},
+    "commandedThrottle": {"min": 0, "max": 100},
+    "fuelLevel": {"min": 0, "max": 100},
+    "coolant": {"min": -40, "max": 150, "sentinels": [-40, 215]},
+    "intake": {"min": -40, "max": 150, "sentinels": [-40, 215]},
+    "ambient": {"min": -40, "max": 150, "sentinels": [-40, 215]},
+    "maf": {"min": 0, "max": 300},
+    "batteryVoltage": {"min": 6, "max": 18},
+    "moduleVoltage": {"min": 6, "max": 18},
+    "fuelSystem": {"allowed": [0, 1, 2, 4, 8, 16]}
+  }
+}

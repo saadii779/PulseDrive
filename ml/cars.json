@@ -1,0 +1,35 @@
+{
+  "cars": [
+    {
+      "name": "Yaris",
+      "folder": "data/Yaris",
+      "source": "autopulse",
+      "transmission": "automatic",
+      "lat": 33.6844,
+      "lon": 73.0479,
+      "tz_offset_min": 300,
+      "fallback_ambient_c": 18,
+      "note": "Arslan's AutoPulseAI recordings (used with permission), Islamabad, November, around 18 C"
+    },
+    {
+      "name": "Civic",
+      "folder": "data/Civic",
+      "source": "pulsedrive",
+      "transmission": "automatic",
+      "lat": 33.6844,
+      "lon": 73.0479,
+      "tz_offset_min": 300,
+      "note": "Honda Civic 2021. Trips carry their own location; these coordinates are only a fallback"
+    },
+    {
+      "name": "Alto",
+      "folder": "data/Alto",
+      "source": "pulsedrive",
+      "transmission": "manual",
+      "lat": 33.6844,
+      "lon": 73.0479,
+      "tz_offset_min": 300,
+      "note": "Suzuki Alto 2021"
+    }
+  ]
+}

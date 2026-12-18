@@ -1,0 +1,38 @@
+# car: Civic
+# make: Honda
+# model: Civic
+# year: 2021
+# transmission: automatic
+# engine_cc: 1500
+# vin:
+# trip_id: trip-golden
+# started_utc: 2026-12-10T08:30:00.000Z
+# ended_utc: 2026-12-10T08:31:00.000Z
+# tz_offset_min: 300
+# end_reason: engine_off
+# tag: normal
+# mil_on: 0
+# dtc_count: 0
+# stored_codes: none
+# pending_codes: none
+# scan_utc: 2026-12-10T08:30:01.000Z
+# note:
+# adapter: OBDII
+# adapter_identity: ELM327 v1.5
+# protocol: ISO 15765-4 CAN (11 bit, 500 kbaud)
+# ecu: 7E8
+# resting_voltage_v: 12.4
+# resting_voltage_utc: 2026-12-10T08:29:30.000Z
+# lat: 33.6844
+# lon: 73.0479
+# location_accuracy_m: 900
+# distance_km: 0.5
+# app_version: 0.4.0
+kind,time_utc,time_ms,requested_ms,latency_ms,name,pid,value,unit,quality,ecu_source
+event,2026-12-10T08:30:00.000Z,1796891400000,,,state,,idling,,,
+sample,2026-12-10T08:30:02.000Z,1796891402000,1796891401960,40,rpm,0C,812,rpm,valid,7E8
+sample,2026-12-10T08:30:03.000Z,1796891403000,1796891402965,35,coolant,05,64,degC,valid,7E8
+event,2026-12-10T08:30:04.000Z,1796891404000,,,ac,,on,,,
+event,2026-12-10T08:30:05.000Z,1796891405000,,,label,,shown=idling;actual=cityCruising,,,
+event,2026-12-10T08:30:10.000Z,1796891410000,,,gap_start,,,,,
+event,2026-12-10T08:30:20.000Z,1796891420000,,,gap_end,,,,,

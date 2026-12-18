@@ -1,0 +1,22 @@
+data/
+*.csv
+# Test fixtures are small, synthetic and part of the format contract.
+!ml/tests/fixtures/*.csv
+.env
+*.env
+ml/output/
+__pycache__/
+.venv/
+builds/
+*.apk
+
+# Gradle reports
+app/android/build/
+
+# Python pipeline
+ml/cache/
+*.egg-info/
+.pytest_cache/
+
+# Local plan-execution notes
+.superpowers/
