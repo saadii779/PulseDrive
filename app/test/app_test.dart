@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pulsedrive/app_state.dart';
+import 'package:pulsedrive/core/widgets/car_photo.dart';
 import 'package:pulsedrive/core/widgets/gauge.dart';
 import 'package:pulsedrive/data/sample_data.dart';
 import 'package:pulsedrive/main.dart';
@@ -109,6 +110,20 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('the car drives in once, not on every visit to Home', (
+    tester,
+  ) async {
+    bool arrives() => tester.widget<CarPhoto>(find.byType(CarPhoto)).arrive;
+    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await tester.pumpAndSettle();
+    expect(arrives(), isTrue);
+    await tester.tap(find.text('Live'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(arrives(), isFalse);
   });
 
   testWidgets('with animations off nothing moves', (tester) async {

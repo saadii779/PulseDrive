@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/motion.dart';
 import '../health/health_screen.dart';
 import '../home/home_screen.dart';
 import '../live/live_screen.dart';
@@ -16,8 +18,18 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  bool _forward = true;
+  bool _leftHome = false;
 
-  void _go(int tab) => setState(() => _tab = tab);
+  void _go(int tab) {
+    if (tab == _tab) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _forward = tab > _tab;
+      _leftHome = true;
+      _tab = tab;
+    });
+  }
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -36,13 +48,16 @@ class _HomeShellState extends State<HomeShell> {
               child: MediaQuery.removePadding(
                 context: context,
                 removeTop: true,
-                child: switch (_tab) {
-                  0 => const HomeScreen(),
-                  1 => const LiveScreen(),
-                  2 => const HealthScreen(),
-                  3 => const TripsScreen(),
-                  _ => const ProfileScreen(),
-                },
+                child: ScreenSwitcher(
+                  forward: _forward,
+                  child: switch (_tab) {
+                    0 => HomeScreen(arrive: !_leftHome),
+                    1 => const LiveScreen(),
+                    2 => const HealthScreen(),
+                    3 => const TripsScreen(),
+                    _ => const ProfileScreen(),
+                  },
+                ),
               ),
             ),
           ],

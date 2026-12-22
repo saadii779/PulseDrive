@@ -70,6 +70,14 @@ abstract final class AppTheme {
               color: AppColors.textFaint,
             ),
           ),
+      // Android's own page change, over our green instead of white.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+            fallbackColor: AppColors.background,
+          ),
+        },
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
         elevation: 0,

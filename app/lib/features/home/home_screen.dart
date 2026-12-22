@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bi_text.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
 import '../../models/health.dart';
@@ -11,7 +12,10 @@ import 'connect_sheet.dart';
 import 'health_ring.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.arrive = true});
+
+  /// The car drives in only when the app opens, not on every visit to the tab.
+  final bool arrive;
 
   @override
   Widget build(BuildContext context) {
@@ -30,19 +34,21 @@ class HomeScreen extends StatelessWidget {
           runSpacing: 8,
           children: [
             Text(SampleData.carName, style: text.headlineSmall),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                backgroundColor: AppColors.text,
+            PressScale(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  backgroundColor: AppColors.text,
+                ),
+                onPressed: () => showConnectSheet(context),
+                icon: const Icon(Icons.bluetooth_rounded, size: 19),
+                label: const Text('Connect'),
               ),
-              onPressed: () => showConnectSheet(context),
-              icon: const Icon(Icons.bluetooth_rounded, size: 19),
-              label: const Text('Connect'),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        const HealthRing(health: SampleData.health),
+        HealthRing(health: SampleData.health, arrive: arrive),
         const SizedBox(height: 22),
         for (final h in attention) _AlertText(h),
         if (attention.isEmpty)
@@ -52,10 +58,12 @@ class HomeScreen extends StatelessWidget {
             style: text.headlineSmall,
           ),
         const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: () => showConnectSheet(context),
-          icon: const Icon(Icons.fiber_manual_record, size: 18),
-          label: const Text('Record drive'),
+        PressScale(
+          child: FilledButton.icon(
+            onPressed: () => showConnectSheet(context),
+            icon: const Icon(Icons.fiber_manual_record, size: 18),
+            label: const Text('Record drive'),
+          ),
         ),
         const SizedBox(height: 12),
         Panel(

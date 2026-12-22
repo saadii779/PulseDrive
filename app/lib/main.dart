@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import 'app_state.dart';
 import 'core/supabase_config.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/car_photo.dart';
 import 'features/auth/auth_gate.dart';
 import 'features/shell/home_shell.dart';
 import 'services/auth/auth_service.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
     );
     auth = SupabaseAuthService(Supabase.instance.client.auth);
   }
+  await CarPhoto.preload();
   runApp(PulseDriveApp(auth: auth));
 }
 

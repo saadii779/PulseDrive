@@ -56,9 +56,9 @@ class Gauge extends StatelessWidget {
                     tween: Tween(begin: minimum, end: v ?? minimum),
                     duration: motionTime(
                       context,
-                      const Duration(milliseconds: 900),
+                      const Duration(milliseconds: 1200),
                     ),
-                    curve: Curves.easeOutCubic,
+                    curve: const NeedleCurve(),
                     builder: (context, needle, child) => CustomPaint(
                       painter: _GaugePainter(
                         this,

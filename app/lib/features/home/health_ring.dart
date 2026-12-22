@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/car_photo.dart';
-import '../../core/widgets/motion.dart';
 import '../../models/health.dart';
 import '../health/health_detail_screen.dart';
 import '../health/health_state.dart';
@@ -16,8 +16,11 @@ import '../health/health_state.dart';
 /// A part that needs attention beats a few times and then rests, so it is
 /// noticed without moving forever.
 class HealthRing extends StatefulWidget {
-  const HealthRing({super.key, required this.health});
+  const HealthRing({super.key, required this.health, this.arrive = true});
   final List<FamilyHealth> health;
+
+  /// Whether the car drives in first.
+  final bool arrive;
 
   @override
   State<HealthRing> createState() => _HealthRingState();
@@ -25,9 +28,16 @@ class HealthRing extends StatefulWidget {
 
 class _HealthRingState extends State<HealthRing>
     with SingleTickerProviderStateMixin {
-  late final _beat = AnimationController(
+  // All in milliseconds. The ring starts as the car comes to a stop.
+  late final double _lead = widget.arrive ? 900 : 0;
+  late final double _beats = _lead + 1500;
+  late final double _total = _beats + _beatCount * _beatTime;
+  static const _beatCount = 3;
+  static const _beatTime = 1200;
+
+  late final _clock = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 5200),
+    duration: Duration(milliseconds: _total.round()),
   );
   bool _started = false;
 
@@ -36,14 +46,28 @@ class _HealthRingState extends State<HealthRing>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (!MediaQuery.disableAnimationsOf(context)) _beat.forward();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _clock.value = 1;
+    } else {
+      _clock.forward();
+    }
   }
 
   @override
   void dispose() {
-    _beat.dispose();
+    _clock.dispose();
     super.dispose();
   }
+
+  double _between(double start, double length) =>
+      ((_clock.value * _total - start) / length).clamp(0.0, 1.0);
+
+  /// The parts fill one after another, clockwise.
+  double _fill(int part) =>
+      Curves.easeInOutCubic.transform(_between(_lead + part * 230, 620));
+
+  /// Where the current beat is, 0 to 1; 0 when resting.
+  double get _beat => (_between(_beats, _total - _beats) * _beatCount) % 1;
 
   FamilyHealth _of(FaultFamily family) =>
       widget.health.firstWhere((h) => h.family == family);
@@ -72,21 +96,20 @@ class _HealthRingState extends State<HealthRing>
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
-                Reveal(
-                  duration: const Duration(milliseconds: 1500),
-                  builder: (context, t) => AnimatedBuilder(
-                    animation: _beat,
-                    builder: (context, _) => CustomPaint(
-                      size: Size.square(ring),
-                      painter: _RingPainter(parts, t, _beat.value),
-                    ),
+                AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, _) => CustomPaint(
+                    size: Size.square(ring),
+                    painter: _RingPainter(parts, [
+                      for (var i = 0; i < parts.length; i++) _fill(i),
+                    ], _beat),
                   ),
                 ),
-                CarPhoto(width: width),
-                _label(parts[3], Alignment.topLeft, width),
-                _label(parts[0], Alignment.topRight, width),
-                _label(parts[2], Alignment.bottomLeft, width),
-                _label(parts[1], Alignment.bottomRight, width),
+                CarPhoto(width: width, arrive: widget.arrive),
+                _label(3, parts[3], Alignment.topLeft, width),
+                _label(0, parts[0], Alignment.topRight, width),
+                _label(2, parts[2], Alignment.bottomLeft, width),
+                _label(1, parts[1], Alignment.bottomRight, width),
               ],
             ),
           ),
@@ -95,47 +118,53 @@ class _HealthRingState extends State<HealthRing>
     );
   }
 
-  Widget _label(FamilyHealth health, Alignment corner, double width) {
+  Widget _label(int part, FamilyHealth health, Alignment corner, double width) {
     final text = Theme.of(context).textTheme;
     final right = corner.x > 0;
     final urdu = AppScope.of(context).language == AppLanguage.urdu;
     final color = stateColor(health.state);
     return Align(
       alignment: corner,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: width * .4,
-          minHeight: 48,
-          minWidth: 48,
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () => openHealthDetail(context, health),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: corner.y > 0
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            crossAxisAlignment: right
-                ? CrossAxisAlignment.end
-                : CrossAxisAlignment.start,
-            children: [
-              BiText(
-                health.family.label,
-                style: text.titleSmall!.copyWith(
-                  color: health.state == HealthState.attention
-                      ? color
-                      : AppColors.text,
+      // Each name appears as its part of the ring fills.
+      child: AnimatedBuilder(
+        animation: _clock,
+        builder: (context, child) =>
+            Opacity(opacity: _fill(part), child: child),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: width * .4,
+            minHeight: 48,
+            minWidth: 48,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => openHealthDetail(context, health),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: corner.y > 0
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.start,
+              crossAxisAlignment: right
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                BiText(
+                  health.family.label,
+                  style: text.titleSmall!.copyWith(
+                    color: health.state == HealthState.attention
+                        ? color
+                        : AppColors.text,
+                  ),
                 ),
-              ),
-              BiText(
-                health.short,
-                style: text.bodySmall!.copyWith(
-                  color: color,
-                  height: urdu ? 1.75 : null,
+                BiText(
+                  health.short,
+                  style: text.bodySmall!.copyWith(
+                    color: color,
+                    height: urdu ? 1.75 : null,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -144,9 +173,9 @@ class _HealthRingState extends State<HealthRing>
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.parts, this.reveal, this.beat);
+  _RingPainter(this.parts, this.fill, this.beat);
   final List<FamilyHealth> parts;
-  final double reveal;
+  final List<double> fill;
   final double beat;
 
   @override
@@ -173,8 +202,7 @@ class _RingPainter extends CustomPainter {
       );
 
       arc(1, AppColors.track, stroke);
-      // The parts fill one after another.
-      final t = ((reveal * 1.6 - i * .2) / 1).clamp(0.0, 1.0);
+      final t = fill[i];
       if (t == 0) continue;
       switch (part.state) {
         case HealthState.normal:
@@ -183,14 +211,21 @@ class _RingPainter extends CustomPainter {
           final done = part.learning?.fraction ?? 0;
           if (done > 0) arc(done * t, AppColors.learning, stroke);
         case HealthState.attention:
-          // Four beats that end at the normal width.
-          final swell = math.pow(math.sin(beat * 4 * math.pi), 2).toDouble();
-          arc(t, AppColors.warning, stroke * (1 + .4 * swell));
+          // A ripple leaves the part while it swells and settles.
+          if (beat > 0) {
+            arc(
+              1,
+              AppColors.warning.withValues(alpha: .28 * (1 - beat)),
+              stroke * (1 + 2.2 * Curves.easeOut.transform(beat)),
+            );
+          }
+          final swell = math.sin(math.pi * math.min(beat * 2, 1));
+          arc(t, AppColors.warning, stroke * (1 + .28 * swell));
       }
     }
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.parts != parts || old.reveal != reveal || old.beat != beat;
+      old.parts != parts || !listEquals(old.fill, fill) || old.beat != beat;
 }

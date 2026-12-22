@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../core/widgets/motion.dart';
 import '../../services/auth/auth_service.dart';
 import 'login_screen.dart';
 
@@ -30,7 +31,7 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = AuthScope.of(context);
-    if (!auth.isConfigured || auth.user != null) return child;
-    return const LoginScreen();
+    final open = !auth.isConfigured || auth.user != null;
+    return ScreenSwitcher(child: open ? child : const LoginScreen());
   }
 }
