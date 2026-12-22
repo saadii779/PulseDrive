@@ -5,9 +5,10 @@ import '../../models/health.dart';
 
 /// Shows a text in the chosen language, right to left for Urdu.
 class BiText extends StatelessWidget {
-  const BiText(this.text, {super.key, this.style});
+  const BiText(this.text, {super.key, this.style, this.center = false});
   final Bi text;
   final TextStyle? style;
+  final bool center;
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +17,7 @@ class BiText extends StatelessWidget {
     final base = DefaultTextStyle.of(context).style.merge(style);
     return Text(
       text.of(language),
+      textAlign: center ? TextAlign.center : null,
       textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
       locale: urdu ? const Locale('ur') : null,
       // Urdu letters need more room above and below than Latin ones.

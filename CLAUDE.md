@@ -105,7 +105,7 @@ Flutter 3.47.1 is in `C:\src` (PATH has `C:\src\bin`). Android SDK platform 36, 
 - **Detection:** three 5-second windows in a row make an event; CUSUM across trips finds slow drift; an alert comes from CUSUM, not from one spike.
 - **Login:** Supabase Auth, email and password, as built on 18 Dec 2026 (this matches the report).
 - **AI assistant (FYP-II):** self-hosted open-source model with RAG, no fine-tuning.
-- **Theme:** the original PulseDrive theme in `app/lib/core/theme/`. New themes were tried and rejected.
+- **Look:** light green theme with the four-part health ring around a real Civic photo (Saad's pick, 22 Dec 2026, replacing the dark theme). Motion must show something real (a reading, a state, an arrival), stop by itself, and respect the phone's "remove animations" setting. Photo credit: `app/assets/car/CREDIT.txt` and About.
 - **Data:** the team's own cars, Arslan's Yaris recordings for development only, and a partner workshop for before/after-repair data.
 
 **Dropped, do not build:** subscription and billing, nearby-workshop finder, mechanic search, parts prices, repair-cost estimates, iOS.

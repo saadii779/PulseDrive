@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'app_state.dart';
@@ -49,7 +50,14 @@ class _PulseDriveAppState extends State<PulseDriveApp> {
       child: MaterialApp(
         title: 'PulseDrive',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark(),
+        theme: AppTheme.light(),
+        // Dark status bar icons on the light background.
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark.copyWith(
+            statusBarColor: Colors.transparent,
+          ),
+          child: child!,
+        ),
         home: const AuthGate(child: HomeShell()),
       ),
     ),

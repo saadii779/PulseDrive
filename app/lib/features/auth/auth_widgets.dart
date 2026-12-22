@@ -1,13 +1,15 @@
-// The layout (brand above a rounded teal panel, filled fields with an icon) is
+// The layout (brand above a rounded panel, filled fields with an icon) is
 // adapted from AutoPulseAI (github.com/Arslan30000/autoPulse-mobile),
 // lib/screens/auth/login_screen.dart, used with credit.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/car_photo.dart';
+import '../../core/widgets/motion.dart';
 import '../../services/auth/auth_service.dart';
 
-/// Common layout of the account screens: the brand, then a teal panel that
+/// Common layout of the account screens: the brand, the car, then a white panel that
 /// reaches the bottom of the screen and scrolls when the keyboard is open.
 class AuthPage extends StatelessWidget {
   const AuthPage({
@@ -29,7 +31,7 @@ class AuthPage extends StatelessWidget {
     final insets = MediaQuery.paddingOf(context);
     return Scaffold(
       // The panel's colour, so it reaches the bottom of a tall screen.
-      backgroundColor: AppColors.tealSurface,
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           // Keeps the status bar readable while the form scrolls under it.
@@ -45,10 +47,23 @@ class AuthPage extends StatelessWidget {
                     Stack(
                       children: [
                         Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: showBack ? 28 : 52,
+                          padding: EdgeInsets.fromLTRB(
+                            24,
+                            28,
+                            24,
+                            showBack ? 28 : 18,
                           ),
-                          child: const Center(child: BrandMark()),
+                          child: Center(
+                            child: Column(
+                              children: [
+                                const BrandMark(),
+                                if (!showBack && _hasRoomForCar(context)) ...[
+                                  const SizedBox(height: 14),
+                                  const CarPhoto(width: 280),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                         if (showBack)
                           const Positioned(
@@ -66,7 +81,7 @@ class AuthPage extends StatelessWidget {
                         24 + insets.bottom,
                       ),
                       decoration: const BoxDecoration(
-                        color: AppColors.tealSurface,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(36),
                         ),
@@ -118,15 +133,23 @@ class BrandMark extends StatelessWidget {
             .copyWith(fontSize: 34, letterSpacing: -1),
       ),
       const SizedBox(height: 6),
-      const ExcludeSemantics(
-        child: CustomPaint(size: Size(176, 34), painter: _PulsePainter()),
+      ExcludeSemantics(
+        child: Reveal(
+          duration: const Duration(milliseconds: 1300),
+          curve: Curves.easeInOut,
+          builder: (_, t) =>
+              CustomPaint(size: const Size(176, 34), painter: _PulsePainter(t)),
+        ),
       ),
     ],
   );
 }
 
 class _PulsePainter extends CustomPainter {
-  const _PulsePainter();
+  const _PulsePainter(this.t);
+
+  /// How much of the trace is drawn, 0 to 1.
+  final double t;
 
   /// Points of the trace, as fractions of the width and height.
   static const _trace = [
@@ -142,6 +165,9 @@ class _PulsePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(
+      Rect.fromLTRB(-3, -3, (size.width + 6) * t - 3, size.height + 3),
+    );
     canvas.drawPath(
       Path()..addPolygon([
         for (final p in _trace) Offset(p.dx * size.width, p.dy * size.height),
@@ -156,10 +182,10 @@ class _PulsePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PulsePainter oldDelegate) => false;
+  bool shouldRepaint(_PulsePainter old) => old.t != t;
 }
 
-/// Why a step failed, on a dark strip so it reads clearly on the teal panel.
+/// Why a step failed, on a tinted strip.
 class AuthError extends StatelessWidget {
   const AuthError(this.message, {super.key});
 
@@ -174,7 +200,7 @@ class AuthError extends StatelessWidget {
         margin: const EdgeInsets.only(top: 16),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceDeep,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -216,8 +242,8 @@ class BusyButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: AppColors.text,
-      foregroundColor: AppColors.surfaceDeep,
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.surface,
     ),
     child: busy
         ? const SizedBox(
@@ -233,7 +259,7 @@ class BusyButton extends StatelessWidget {
 }
 
 ButtonStyle authLinkStyle() =>
-    TextButton.styleFrom(foregroundColor: AppColors.text);
+    TextButton.styleFrom(foregroundColor: AppColors.primary);
 
 InputDecoration _decoration(String label, IconData icon, {Widget? suffix}) {
   OutlineInputBorder border(Color color, [double width = 1]) =>
@@ -246,14 +272,14 @@ InputDecoration _decoration(String label, IconData icon, {Widget? suffix}) {
     labelStyle: const TextStyle(color: AppColors.textSoft),
     floatingLabelStyle: const TextStyle(color: AppColors.text),
     filled: true,
-    fillColor: AppColors.background.withValues(alpha: .6),
+    fillColor: AppColors.background,
     prefixIcon: Icon(icon, color: AppColors.textSoft),
     suffixIcon: suffix,
-    errorStyle: const TextStyle(color: Color(0xFFFFD0CE), fontSize: 13),
+    errorStyle: const TextStyle(color: AppColors.danger, fontSize: 13),
     errorMaxLines: 2,
     enabledBorder: border(Colors.transparent),
     disabledBorder: border(Colors.transparent),
-    focusedBorder: border(AppColors.text, 1.5),
+    focusedBorder: border(AppColors.primary, 1.5),
     errorBorder: border(AppColors.danger),
     focusedErrorBorder: border(AppColors.danger, 1.5),
   );
@@ -404,3 +430,9 @@ mixin AuthForm<T extends StatefulWidget> on State<T> {
 /// were pushed on top of it.
 void backToStart(BuildContext context) =>
     Navigator.of(context).popUntil((route) => route.isFirst);
+
+/// Short phones and large text need the space for the form itself.
+bool _hasRoomForCar(BuildContext context) =>
+    MediaQuery.sizeOf(context).height /
+        MediaQuery.textScalerOf(context).scale(1) >=
+    720;

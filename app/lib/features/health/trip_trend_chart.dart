@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/motion.dart';
 import '../../models/health.dart';
 
 /// The evidence behind an alert: how far each trip was from normal.
@@ -25,7 +26,10 @@ class TripTrendChart extends StatelessWidget {
           children: [
             SizedBox(
               height: 150,
-              child: CustomPaint(painter: _TrendPainter(alert, small)),
+              child: Reveal(
+                builder: (_, t) =>
+                    CustomPaint(painter: _TrendPainter(alert, small, t)),
+              ),
             ),
             const SizedBox(height: 6),
             Row(
@@ -43,9 +47,12 @@ class TripTrendChart extends StatelessWidget {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter(this.alert, this.style);
+  _TrendPainter(this.alert, this.style, this.t);
   final HealthAlert alert;
   final TextStyle style;
+
+  /// How far the bars have grown, 0 to 1.
+  final double t;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -72,9 +79,9 @@ class _TrendPainter extends CustomPainter {
         RRect.fromRectAndRadius(
           Rect.fromLTRB(
             x - width / 2,
-            math.min(y(v), y(0)),
+            math.min(y(v * t), y(0)),
             x + width / 2,
-            math.max(y(v), y(0)),
+            math.max(y(v * t), y(0)),
           ),
           const Radius.circular(3),
         ),
@@ -106,5 +113,5 @@ class _TrendPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TrendPainter old) => old.alert != alert;
+  bool shouldRepaint(_TrendPainter old) => old.alert != alert || old.t != t;
 }

@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> with AuthForm {
         Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: .6),
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(28),
           ),
           child: Row(children: [_tab('Log in', false), _tab('Register', true)]),
@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> with AuthForm {
             constraints: const BoxConstraints(minHeight: 48),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? AppColors.tealSurface : null,
+              color: selected ? AppColors.surface : null,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(

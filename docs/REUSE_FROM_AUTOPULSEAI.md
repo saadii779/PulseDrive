@@ -20,13 +20,19 @@ is a public font under the SIL Open Font License (`OFL.txt`).
 
 ## Followed, not copied
 
-The general flow: a dark slate and cyan look, bottom tabs, and gauges on the Live screen.
+The general flow: bottom tabs, and gauges on the Live screen. The colours, the health ring and the motion are ours (22 Dec 2026).
 
 ## New in PulseDrive
 
 - Login logic: `services/auth/`, `auth_gate.dart`, the code and reset screens, and the
   tests. AutoPulseAI uses Firebase with Supabase; ours uses Supabase Auth alone.
 - Outside temperature, driving state and AC as context, with AC unknown until tapped.
-- Health screens for the four fault families, the car map, the normal-range bar, the
+- Health screens for the four fault families, the health ring, the normal-range bar, the
   trip-by-trip drift chart and the trip graphs.
 - Alerts in Urdu.
+
+## From elsewhere
+
+- Car photo `app/assets/car/civic.webp`: "Honda CIVIC SEDAN (FC1)" by
+  Tokumeigakarinoaoshima, Wikimedia Commons, CC BY-SA 4.0, background removed.
+  Details in `app/assets/car/CREDIT.txt`; credited in About.

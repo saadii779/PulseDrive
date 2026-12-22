@@ -5,8 +5,8 @@ import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/normal_range_bar.dart';
 import '../../core/widgets/panel.dart';
 import '../../models/health.dart';
-import '../home/car_map.dart';
 import 'health_screen.dart';
+import 'health_state.dart';
 import 'trip_trend_chart.dart';
 
 Future<void> openHealthDetail(BuildContext context, FamilyHealth health) =>

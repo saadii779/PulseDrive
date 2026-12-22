@@ -15,6 +15,9 @@ longer in `app/`. It stays here as the list of what the rebuild must bring back.
 | Fault checks and alerts | Not built | No |
 | Cloud backup | Not built | No |
 
+Look since 22 Dec 2026: light green theme, a four-part health ring around a Civic
+photo, and motion that stops by itself. Seen in test screenshots only, not on a phone.
+
 Known gap: trips are not stored yet. When they are, each trip must belong to the
 logged-in account, or a second account on the same phone would see them.
 

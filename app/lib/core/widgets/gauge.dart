@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'motion.dart';
 
 class Gauge extends StatelessWidget {
   const Gauge({
@@ -50,10 +51,21 @@ class Gauge extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, box) {
                   final d = box.maxWidth;
-                  return CustomPaint(
-                    painter: _GaugePainter(
-                      this,
-                      outside ? AppColors.warning : AppColors.primary,
+                  return TweenAnimationBuilder<double>(
+                    // Only the needle moves; the number is always the reading.
+                    tween: Tween(begin: minimum, end: v ?? minimum),
+                    duration: motionTime(
+                      context,
+                      const Duration(milliseconds: 900),
+                    ),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, needle, child) => CustomPaint(
+                      painter: _GaugePainter(
+                        this,
+                        outside ? AppColors.warning : AppColors.primary,
+                        v == null ? null : needle,
+                      ),
+                      child: child,
                     ),
                     child: Padding(
                       padding: EdgeInsets.only(top: d * .60),
@@ -100,9 +112,12 @@ class Gauge extends StatelessWidget {
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter(this.gauge, this.accent);
+  _GaugePainter(this.gauge, this.accent, this.needle);
   final Gauge gauge;
   final Color accent;
+
+  /// Where the needle points now, or null when there is no reading.
+  final double? needle;
 
   static const _start = math.pi * .75;
   static const _sweep = math.pi * 1.5;
@@ -128,8 +143,8 @@ class _GaugePainter extends CustomPainter {
         ..strokeWidth = size.width * .025,
     );
 
-    arc(0, 1, AppColors.border, radius);
-    final value = gauge.value;
+    arc(0, 1, AppColors.track, radius);
+    final value = needle;
     if (value != null) arc(0, fraction(value), accent, radius);
 
     final ticks = gauge.divisions * 5;
@@ -191,13 +206,13 @@ class _GaugePainter extends CustomPainter {
       ..drawCircle(
         center,
         size.width * .010,
-        Paint()..color = AppColors.background,
+        Paint()..color = AppColors.surface,
       );
   }
 
   @override
   bool shouldRepaint(_GaugePainter old) =>
-      old.gauge.value != gauge.value ||
+      old.needle != needle ||
       old.gauge.normal != gauge.normal ||
       old.accent != accent;
 }

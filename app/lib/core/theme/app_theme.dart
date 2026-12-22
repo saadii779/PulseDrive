@@ -5,20 +5,20 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
-  static ThemeData dark() {
+  static ThemeData light() {
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       fontFamily: 'Inter',
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         surface: AppColors.surface,
         primary: AppColors.primary,
         secondary: AppColors.primary,
-        secondaryContainer: Color(0xFF14566A),
+        secondaryContainer: AppColors.surfaceHigh,
         onSecondaryContainer: AppColors.text,
         error: AppColors.danger,
-        onPrimary: AppColors.surfaceDeep,
+        onPrimary: AppColors.surface,
         onSurface: AppColors.text,
         onSurfaceVariant: AppColors.textSoft,
         outline: AppColors.borderLight,
@@ -46,6 +46,13 @@ abstract final class AppTheme {
             titleMedium: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 16,
+              height: 1.3,
+              fontWeight: FontWeight.w600,
+              color: AppColors.text,
+            ),
+            titleSmall: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
               height: 1.3,
               fontWeight: FontWeight.w600,
               color: AppColors.text,
@@ -90,7 +97,7 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        indicatorColor: Color(0xFF14566A),
+        indicatorColor: AppColors.surfaceHigh,
         height: 72,
       ),
       bottomSheetTheme: const BottomSheetThemeData(

@@ -99,6 +99,7 @@ class FamilyHealth {
     required this.family,
     required this.state,
     required this.summary,
+    required this.short,
     this.range,
     this.learning,
     this.alert,
@@ -106,6 +107,9 @@ class FamilyHealth {
   final FaultFamily family;
   final HealthState state;
   final Bi summary;
+
+  /// One or two words for the health ring.
+  final Bi short;
   final NormalRange? range;
   final LearningProgress? learning;
   final HealthAlert? alert;

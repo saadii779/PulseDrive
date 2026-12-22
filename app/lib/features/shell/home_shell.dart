@@ -37,7 +37,7 @@ class _HomeShellState extends State<HomeShell> {
                 context: context,
                 removeTop: true,
                 child: switch (_tab) {
-                  0 => HomeScreen(onOpenHealth: () => _go(2)),
+                  0 => const HomeScreen(),
                   1 => const LiveScreen(),
                   2 => const HealthScreen(),
                   3 => const TripsScreen(),

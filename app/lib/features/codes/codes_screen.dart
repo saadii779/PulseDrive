@@ -33,7 +33,7 @@ class CodesScreen extends StatelessWidget {
                               ? 'Pending, not confirmed yet'
                               : 'Stored by the car',
                           style: text.bodySmall!.copyWith(
-                            color: AppColors.warning,
+                            color: AppColors.warningText,
                           ),
                         ),
                       ),

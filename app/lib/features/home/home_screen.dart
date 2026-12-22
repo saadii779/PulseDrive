@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/panel.dart';
@@ -8,12 +7,11 @@ import '../../data/sample_data.dart';
 import '../../models/health.dart';
 import '../codes/codes_screen.dart';
 import '../health/health_detail_screen.dart';
-import 'car_map.dart';
 import 'connect_sheet.dart';
+import 'health_ring.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onOpenHealth});
-  final VoidCallback onOpenHealth;
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +22,19 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       children: [
-        Row(
+        // Large text moves the button to its own line.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: Text(SampleData.carName, style: text.headlineSmall),
-            ),
-            const SizedBox(width: 12),
-            FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+            Text(SampleData.carName, style: text.headlineSmall),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                backgroundColor: AppColors.text,
+              ),
               onPressed: () => showConnectSheet(context),
               icon: const Icon(Icons.bluetooth_rounded, size: 19),
               label: const Text('Connect'),
@@ -39,23 +42,15 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const CarMap(health: SampleData.health),
-        const SizedBox(height: 8),
-        for (final h in attention) ...[
-          _AlertPanel(h),
-          const SizedBox(height: 12),
-        ],
-        Panel(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (final h in SampleData.health) ...[
-                if (h != SampleData.health.first) const Divider(),
-                _SystemRow(h),
-              ],
-            ],
+        const HealthRing(health: SampleData.health),
+        const SizedBox(height: 22),
+        for (final h in attention) _AlertText(h),
+        if (attention.isEmpty)
+          Text(
+            'Nothing unusual so far',
+            textAlign: TextAlign.center,
+            style: text.headlineSmall,
           ),
-        ),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: () => showConnectSheet(context),
@@ -96,72 +91,30 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _AlertPanel extends StatelessWidget {
-  const _AlertPanel(this.health);
-  final FamilyHealth health;
-
-  @override
-  Widget build(BuildContext context) {
-    final alert = health.alert!;
-    return Panel(
-      outline: AppColors.warning,
-      onTap: () => openHealthDetail(context, health),
-      child: Row(
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BiText(
-                  alert.title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                BiText(
-                  alert.what,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SystemRow extends StatelessWidget {
-  const _SystemRow(this.health);
+/// The alert in plain words, straight under the ring that points at it.
+class _AlertText extends StatelessWidget {
+  const _AlertText(this.health);
   final FamilyHealth health;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final urdu = AppScope.of(context).language == AppLanguage.urdu;
+    final alert = health.alert!;
     return InkWell(
+      borderRadius: BorderRadius.circular(18),
       onTap: () => openHealthDetail(context, health),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        child: Row(
-          textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Column(
           children: [
-            Icon(
-              stateIcon(health.state),
-              color: stateColor(health.state),
-              size: 21,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: BiText(health.family.label, style: text.titleMedium),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Align(
-                alignment: urdu ? Alignment.centerLeft : Alignment.centerRight,
-                child: BiText(health.summary, style: text.bodySmall),
-              ),
+            BiText(alert.title, center: true, style: text.headlineSmall),
+            const SizedBox(height: 8),
+            BiText(alert.what, center: true, style: text.bodyMedium),
+            const SizedBox(height: 10),
+            BiText(
+              const Bi('See what to do', 'دیکھیں کیا کرنا ہے'),
+              center: true,
+              style: text.titleMedium!.copyWith(color: AppColors.warningText),
             ),
           ],
         ),

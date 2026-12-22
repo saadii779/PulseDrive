@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pulsedrive/core/widgets/car_photo.dart';
 import 'package:pulsedrive/main.dart';
 
 import '../support/fake_auth.dart';
@@ -42,6 +43,12 @@ void main() {
     addTearDown(tester.view.reset);
     final auth = FakeAuthService();
     await tester.pumpWidget(PulseDriveApp(auth: auth));
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage(CarPhoto.asset),
+        tester.element(find.byType(MaterialApp)),
+      ),
+    );
 
     Future<void> shot(String name) async {
       await tester.pumpAndSettle();

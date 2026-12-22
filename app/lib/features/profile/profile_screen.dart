@@ -87,6 +87,13 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
+                'Car photo: "Honda CIVIC SEDAN (FC1)" by '
+                'Tokumeigakarinoaoshima, Wikimedia Commons, CC BY-SA 4.0. '
+                'Background removed.',
+                style: text.bodyMedium,
+              ),
+              const SizedBox(height: 10),
+              Text(
                 'Tap for licences',
                 style: text.bodySmall!.copyWith(color: AppColors.primary),
               ),

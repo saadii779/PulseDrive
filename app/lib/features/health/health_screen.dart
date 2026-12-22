@@ -7,8 +7,8 @@ import '../../core/widgets/panel.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/sample_data.dart';
 import '../../models/health.dart';
-import '../home/car_map.dart';
 import 'health_detail_screen.dart';
+import 'health_state.dart';
 
 class HealthScreen extends StatelessWidget {
   const HealthScreen({super.key});
@@ -99,7 +99,7 @@ class LearningPanel extends StatelessWidget {
             value: learning.fraction,
             minHeight: 6,
             color: AppColors.primary,
-            backgroundColor: AppColors.surfaceDeep,
+            backgroundColor: AppColors.track,
           ),
         ),
         const SizedBox(height: 10),

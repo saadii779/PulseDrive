@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/motion.dart';
 import '../../models/trip.dart';
 
 /// One signal over a trip, on top of the band that was normal for the car.
@@ -28,7 +29,11 @@ class SignalChart extends StatelessWidget {
           children: [
             SizedBox(
               height: 170,
-              child: CustomPaint(painter: _SignalPainter(signal, small)),
+              child: Reveal(
+                duration: const Duration(milliseconds: 1400),
+                builder: (_, t) =>
+                    CustomPaint(painter: _SignalPainter(signal, small, t)),
+              ),
             ),
             const SizedBox(height: 6),
             Padding(
@@ -49,9 +54,12 @@ class SignalChart extends StatelessWidget {
 }
 
 class _SignalPainter extends CustomPainter {
-  _SignalPainter(this.signal, this.style);
+  _SignalPainter(this.signal, this.style, this.t);
   final TripSignal signal;
   final TextStyle style;
+
+  /// How much of the trip is drawn, 0 to 1.
+  final double t;
   static const gutter = 40.0;
 
   @override
@@ -97,6 +105,9 @@ class _SignalPainter extends CustomPainter {
       pen ? path.lineTo(x(i), y(v)) : path.moveTo(x(i), y(v));
       pen = true;
     }
+    canvas.clipRect(
+      Rect.fromLTRB(0, 0, gutter + (size.width - gutter) * t + 2, size.height),
+    );
     canvas.drawPath(
       path,
       Paint()
@@ -109,5 +120,5 @@ class _SignalPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SignalPainter old) => old.signal != signal;
+  bool shouldRepaint(_SignalPainter old) => old.signal != signal || old.t != t;
 }

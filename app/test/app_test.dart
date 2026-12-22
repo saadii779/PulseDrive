@@ -36,6 +36,9 @@ void main() {
 
   testWidgets('an alert opens with its next step and evidence', (tester) async {
     await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Radiator fan may be weak'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Radiator fan may be weak'));
     await tester.pumpAndSettle();
     expect(find.text('What to do'), findsOneWidget);
@@ -88,6 +91,56 @@ void main() {
     );
     expect(find.text('--'), findsOneWidget);
     expect(find.text('0'), findsNothing);
+  });
+
+  testWidgets('each part of the ring opens its own system', (tester) async {
+    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await tester.pumpAndSettle();
+    for (final (label, detail) in [
+      ('Battery', 'Charging as usual'),
+      ('Fuel mixture', 'Still learning this car'),
+      ('Idle', 'Steady as usual'),
+      ('Cooling', 'Radiator fan may be weak'),
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.text(detail), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('with animations off nothing moves', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('a moving needle never shows a made-up number', (tester) async {
+    Widget gauge(double value) => MaterialApp(
+      home: Center(
+        child: SizedBox(
+          width: 200,
+          child: Gauge(
+            label: 'Speed',
+            unit: 'km/h',
+            value: value,
+            maximum: 240,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(gauge(18));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('18'), findsOneWidget);
+    await tester.pumpWidget(gauge(90));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('90'), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('screens fit a small phone with large text', (tester) async {

@@ -21,6 +21,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/car/civic.webp
   fonts:
     - family: Inter
       fonts:

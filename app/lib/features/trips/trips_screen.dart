@@ -64,8 +64,8 @@ class _TripPanel extends StatelessWidget {
 }
 
 const _stateColors = {
-  'Idle': Color(0xFF8FA9B4),
-  'Traffic': Color(0xFFC79BE0),
+  'Idle': AppColors.borderLight,
+  'Traffic': Color(0xFFE0A100),
   'Cruising': AppColors.primary,
 };
 
