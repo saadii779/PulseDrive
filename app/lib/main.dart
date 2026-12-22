@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'app_state.dart';
+import 'core/app_services.dart';
+import 'core/services_scope.dart';
 import 'core/supabase_config.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/car_photo.dart';
@@ -22,14 +24,18 @@ Future<void> main() async {
     );
     auth = SupabaseAuthService(Supabase.instance.client.auth);
   }
-  await CarPhoto.preload();
-  runApp(PulseDriveApp(auth: auth));
+  final (services, _) = await (
+    createAppServices(auth: auth),
+    CarPhoto.preload(),
+  ).wait;
+  runApp(PulseDriveApp(services: services));
 }
 
 class PulseDriveApp extends StatefulWidget {
-  const PulseDriveApp({super.key, required this.auth});
+  const PulseDriveApp({super.key, required this.services});
 
-  final AuthService auth;
+  /// Created once in main(); tests pass services wired to a fake car.
+  final AppServices services;
 
   @override
   State<PulseDriveApp> createState() => _PulseDriveAppState();
@@ -46,21 +52,24 @@ class _PulseDriveAppState extends State<PulseDriveApp> {
 
   @override
   Widget build(BuildContext context) => AuthScope(
-    notifier: widget.auth,
-    child: AppScope(
-      notifier: _state,
-      child: MaterialApp(
-        title: 'PulseDrive',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        // Dark status bar icons on the light background.
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark.copyWith(
-            statusBarColor: Colors.transparent,
+    notifier: widget.services.auth,
+    child: ServicesScope(
+      services: widget.services,
+      child: AppScope(
+        notifier: _state,
+        child: MaterialApp(
+          title: 'PulseDrive',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          // Dark status bar icons on the light background.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark.copyWith(
+              statusBarColor: Colors.transparent,
+            ),
+            child: child!,
           ),
-          child: child!,
+          home: const AuthGate(child: HomeShell()),
         ),
-        home: const AuthGate(child: HomeShell()),
       ),
     ),
   );

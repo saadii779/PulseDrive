@@ -2,23 +2,23 @@ import 'package:flutter/widgets.dart';
 
 import 'models/health.dart';
 
-/// OBD-II does not report the AC, so it stays unknown until someone taps it.
-enum AcState { unknown, off, on }
-
 class AppState extends ChangeNotifier {
   AppLanguage _language = AppLanguage.english;
-  AcState _ac = AcState.unknown;
 
-  AppLanguage get language => _language;
-  AcState get ac => _ac;
+  bool? _sample;
 
-  set language(AppLanguage value) {
-    _language = value;
+  /// Asked for in Profile; null follows whether a car has been added.
+  bool? get sample => _sample;
+  set sample(bool? value) {
+    if (value == _sample) return;
+    _sample = value;
     notifyListeners();
   }
 
-  set ac(AcState value) {
-    _ac = value;
+  AppLanguage get language => _language;
+
+  set language(AppLanguage value) {
+    _language = value;
     notifyListeners();
   }
 }

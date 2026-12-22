@@ -16,11 +16,19 @@ import '../health/health_state.dart';
 /// A part that needs attention beats a few times and then rests, so it is
 /// noticed without moving forever.
 class HealthRing extends StatefulWidget {
-  const HealthRing({super.key, required this.health, this.arrive = true});
+  const HealthRing({
+    super.key,
+    required this.health,
+    this.arrive = true,
+    this.civic = true,
+  });
   final List<FamilyHealth> health;
 
   /// Whether the car drives in first.
   final bool arrive;
+
+  /// The photo is of a Civic, so other cars get a plain drawing.
+  final bool civic;
 
   @override
   State<HealthRing> createState() => _HealthRingState();
@@ -105,7 +113,14 @@ class _HealthRingState extends State<HealthRing>
                     ], _beat),
                   ),
                 ),
-                CarPhoto(width: width, arrive: widget.arrive),
+                if (widget.civic)
+                  CarPhoto(width: width, arrive: widget.arrive)
+                else
+                  Icon(
+                    Icons.directions_car_filled_rounded,
+                    size: width * .5,
+                    color: AppColors.text,
+                  ),
                 _label(3, parts[3], Alignment.topLeft, width),
                 _label(0, parts[0], Alignment.topRight, width),
                 _label(2, parts[2], Alignment.bottomLeft, width),
@@ -138,7 +153,9 @@ class _HealthRingState extends State<HealthRing>
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
-            onTap: () => openHealthDetail(context, health),
+            onTap: health.state == HealthState.unchecked
+                ? null
+                : () => openHealthDetail(context, health),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: corner.y > 0
@@ -207,6 +224,8 @@ class _RingPainter extends CustomPainter {
       switch (part.state) {
         case HealthState.normal:
           arc(t, AppColors.normal, stroke);
+        case HealthState.unchecked:
+          break; // only the empty track
         case HealthState.learning:
           final done = part.learning?.fraction ?? 0;
           if (done > 0) arc(done * t, AppColors.learning, stroke);

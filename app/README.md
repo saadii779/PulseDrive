@@ -2,9 +2,13 @@
 
 Flutter Android app, rebuilt from an empty project in December 2026.
 
-**Built:** login (Supabase Auth) and the main screens.
-**Not built:** the car connection, recording and fault checks. Every car number
-comes from `lib/data/sample_data.dart` and the app says so on screen.
+**Built:** login (Supabase Auth), adapter connection, live readings, trip recording,
+graphs and CSV export. Tested against a fake adapter only, not on a phone or a car.
+**Not built:** fault checks, alerts, code meanings and cloud backup. Until a car is
+added, the screens show `lib/data/sample_data.dart` and say so.
+
+No adapter? Connect, then choose **Simulated car**. Phone test steps:
+`docs/PHONE_TEST_CONNECTION.md`.
 
 ```powershell
 flutter pub get

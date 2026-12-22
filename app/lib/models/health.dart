@@ -22,7 +22,13 @@ enum FaultFamily {
   final IconData icon;
 }
 
-enum HealthState { learning, normal, attention }
+enum HealthState {
+  /// No check has run on this car.
+  unchecked,
+  learning,
+  normal,
+  attention,
+}
 
 /// How far the learning period of one family has come (E4-US1).
 class LearningProgress {
@@ -104,6 +110,18 @@ class FamilyHealth {
     this.learning,
     this.alert,
   });
+
+  /// Every family of a real car, until the fault checks are built.
+  static final unchecked = [
+    for (final family in FaultFamily.values)
+      FamilyHealth(
+        family: family,
+        state: HealthState.unchecked,
+        summary: const Bi('Not checked yet', 'ابھی چیک نہیں ہوا'),
+        short: const Bi('Not checked', 'چیک نہیں ہوا'),
+      ),
+  ];
+
   final FaultFamily family;
   final HealthState state;
   final Bi summary;

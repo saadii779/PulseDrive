@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
+import '../../core/services_scope.dart';
 import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/normal_range_bar.dart';
 import '../../core/widgets/panel.dart';
@@ -16,18 +17,24 @@ class HealthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final sample = showsSample(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       children: [
         Text('Health', style: text.headlineSmall),
         const SizedBox(height: 4),
         Text(
-          'Compared with how this car normally behaves in the same heat, '
-          'AC use and traffic.',
+          sample
+              ? 'Compared with how this car normally behaves in the same heat, '
+                    'AC use and traffic.'
+              : 'The fault checks are not built yet. Your drives are being '
+                    'saved, and they will teach PulseDrive what is normal for '
+                    'this car.',
           style: text.bodyMedium,
         ),
         const SizedBox(height: 16),
-        for (final h in SampleData.health) ...[
+        for (final h
+            in sample ? SampleData.health : FamilyHealth.unchecked) ...[
           _FamilyPanel(h),
           const SizedBox(height: 12),
         ],
@@ -50,7 +57,9 @@ class _FamilyPanel extends StatelessWidget {
       outline: health.state == HealthState.attention
           ? AppColors.warning
           : AppColors.border,
-      onTap: () => openHealthDetail(context, health),
+      onTap: health.state == HealthState.unchecked
+          ? null
+          : () => openHealthDetail(context, health),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -72,7 +81,7 @@ class _FamilyPanel extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          if (range != null || learning != null) const SizedBox(height: 14),
           if (range != null) NormalRangeBar(range),
           if (learning != null) LearningPanel(learning),
         ],

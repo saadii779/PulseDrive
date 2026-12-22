@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../../core/services_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
-import '../../models/trip.dart';
+import '../../models/sample_trip.dart';
+import 'recorded_trips.dart';
+import 'state_bar.dart';
 import 'trip_detail_screen.dart';
 
 class TripsScreen extends StatelessWidget {
   const TripsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      showsSample(context) ? const _SampleTrips() : const RecordedTrips();
+}
+
+class _SampleTrips extends StatelessWidget {
+  const _SampleTrips();
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -56,73 +67,21 @@ class _TripPanel extends StatelessWidget {
             style: text.bodyMedium,
           ),
           const SizedBox(height: 12),
-          StateBar(trip.stateMinutes),
+          StateBar(sampleStates(trip)),
         ],
       ),
     );
   }
 }
 
-const _stateColors = {
+const _sampleColors = {
   'Idle': AppColors.borderLight,
   'Traffic': Color(0xFFE0A100),
   'Cruising': AppColors.primary,
 };
 
-/// How the trip was split between driving states.
-class StateBar extends StatelessWidget {
-  const StateBar(this.minutes, {super.key});
-  final Map<String, int> minutes;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExcludeSemantics(
-        child: Row(
-          spacing: 3,
-          children: [
-            for (final e in minutes.entries)
-              Expanded(
-                flex: e.value,
-                child: Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: _stateColors[e.key],
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 16,
-        runSpacing: 4,
-        children: [
-          for (final e in minutes.entries)
-            Text.rich(
-              TextSpan(
-                children: [
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: Icon(
-                        Icons.circle,
-                        size: 9,
-                        color: _stateColors[e.key],
-                      ),
-                    ),
-                  ),
-                  TextSpan(text: '${e.key} ${e.value} min'),
-                ],
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-        ],
-      ),
-    ],
-  );
-}
+/// A sample trip's minutes, in the shape the state bar draws.
+List<(String, Color, int)> sampleStates(SampleTrip trip) => [
+  for (final e in trip.stateMinutes.entries)
+    ('${e.key} ${e.value} min', _sampleColors[e.key]!, e.value),
+];

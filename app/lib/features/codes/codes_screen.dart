@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/services_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
+import '../../models/sample_trip.dart';
+import 'recorded_codes.dart';
 
 class CodesScreen extends StatelessWidget {
   const CodesScreen({super.key});
@@ -11,14 +14,19 @@ class CodesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final sample = showsSample(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Trouble codes')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
-          Text('Sample data, not from a car', style: text.bodySmall),
-          const SizedBox(height: 14),
-          for (final code in SampleData.codes) ...[
+          if (sample) ...[
+            Text('Sample data, not from a car', style: text.bodySmall),
+            const SizedBox(height: 14),
+          ] else
+            const RecordedCodes(),
+          for (final code
+              in sample ? SampleData.codes : const <TroubleCode>[]) ...[
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

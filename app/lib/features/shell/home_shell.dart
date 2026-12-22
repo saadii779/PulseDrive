@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/services_scope.dart';
 import '../../core/widgets/motion.dart';
+import '../../models/obd.dart';
 import '../health/health_screen.dart';
 import '../home/home_screen.dart';
 import '../live/live_screen.dart';
@@ -87,22 +89,32 @@ class _HomeShellState extends State<HomeShell> {
   );
 }
 
-/// Phase 1 has no real readings. Remove this only when a screen shows real data.
+/// Says when the numbers are not from a real car. A real car needs no strip.
 class _SampleNotice extends StatelessWidget {
   const _SampleNotice();
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    color: AppColors.surfaceHigh,
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
-    child: const Text(
-      'Sample data, not from a car',
-      style: TextStyle(
-        fontSize: 12.5,
-        fontWeight: FontWeight.w600,
-        color: AppColors.text,
+  Widget build(BuildContext context) {
+    final sample = showsSample(context);
+    final obd = ServicesScope.of(context).obd;
+    final simulated =
+        obd.status != ObdConnectionStatus.disconnected &&
+        (obd.device?.isSimulated ?? false);
+    if (!sample && !simulated) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      color: AppColors.surfaceHigh,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+      child: Text(
+        sample
+            ? 'Sample data, not from a car'
+            : 'Simulated car, not a real one',
+        style: const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.text,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

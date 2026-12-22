@@ -4,7 +4,7 @@ PulseDrive is a final year project (BS Software Engineering, CUST Islamabad). A 
 
 - **Team:** Saad Afraz (lead; OBD, backend, integration), Rubab Zulfiqar (app UI), Sehar Mujtaba (ML). Supervisor: Mr. Zaheer Ahmed.
 - **Deadline:** 15 June 2027.
-- **Version:** 1.0.0-dev.1, being rebuilt from an empty project since 22 Dec 2026. Built so far: login and screens with sample data. The previous app (v0.6.0) is in Git history at `f228558`. **Nothing has been tested on a real car yet.**
+- **Version:** 1.0.0-dev.2, being rebuilt from an empty project since 22 Dec 2026. Built so far: login, the new look, adapter connection, live readings, trip recording and export (tested only against a fake adapter; `docs/APP_STATUS.md` section 0). The previous app (v0.6.0) is in Git history at `f228558`. **Nothing has been tested on a real car yet.**
 
 The project was approved for its **context-aware** detection: it judges each reading against outside temperature, AC and driving state. Never simplify that to one fixed baseline or fixed thresholds.
 
