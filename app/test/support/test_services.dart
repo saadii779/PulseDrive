@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:pulsedrive/core/app_services.dart';
+import 'package:pulsedrive/services/auth/auth_service.dart';
 import 'package:pulsedrive/services/recording/trip_state_machine.dart';
 import 'package:pulsedrive/services/session/drive_session.dart';
 
@@ -16,12 +17,14 @@ Future<AppServices> testServices({
   FakeBackgroundService? background,
   FakeLocation? location,
   List<List<String>>? shared,
+  AuthService? auth,
   Duration stateWindow = const Duration(seconds: 5),
 }) async => createAppServices(
   transport: car ?? FakeCar(),
   db: await openTestDb(),
   background: background ?? FakeBackgroundService(),
   location: location ?? FakeLocation(),
+  auth: auth,
   timings: fast,
   rules: const TripRules(engineStopAfter: Duration(seconds: 2)),
   stateWindow: stateWindow,

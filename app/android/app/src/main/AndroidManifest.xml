@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- One coarse location per trip, for the weather lookup in Step 6. No GPS track. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Step 5d: account log-in (Supabase). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="PulseDrive"
         android:name="${applicationName}"

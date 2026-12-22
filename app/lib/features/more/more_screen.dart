@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
 import '../../core/format.dart';
+import '../../core/navigation/shell_navigation.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/vehicle.dart';
+import '../../services/auth/auth_service.dart';
 import '../../services/export/trip_exporter.dart';
 import '../../services/session/drive_session.dart';
 import '../cars/cars_screen.dart';
@@ -54,8 +56,44 @@ class MoreScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _logOut(BuildContext context) async {
+    final auth = context.read<AuthService>();
+    final navigation = context.read<ShellNavigation>();
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text(
+          'Your cars and trips stay on this phone. '
+          'You need internet to log in again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    try {
+      await auth.signOut();
+      // The next person to log in starts on the dashboard, not on More.
+      navigation.go(ShellNavigation.home);
+    } on AuthFailure catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthService>();
+    final user = auth.user;
     void open(Widget screen) =>
         Navigator.of(context)
             .push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -63,6 +101,24 @@ class MoreScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('More')),
       body: ListView(
         children: [
+          if (!auth.isConfigured)
+            const ListTile(
+              leading: Icon(Icons.person_off_outlined),
+              title: Text('Account'),
+              subtitle: Text('Not set up in this build'),
+            )
+          else if (user != null) ...[
+            ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: const Text('Account'),
+              subtitle: Text(user.email),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('Log out'),
+              onTap: () => _logOut(context),
+            ),
+          ],
           ListTile(
             leading: const Icon(Icons.directions_car_outlined),
             title: const Text('My cars'),

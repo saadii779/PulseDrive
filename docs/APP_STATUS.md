@@ -11,7 +11,7 @@ State of the code on 18 Dec 2026, version **0.6.0+6**. Written by reading the co
 | Check | Result |
 |---|---|
 | Python pipeline tests | 76 passed, re-run on 18 Dec 2026 |
-| Flutter tests | 176 passed on 17 Dec 2026 (development log). Not re-run on 18 Dec: run `flutter test` first |
+| Flutter tests | 188 passed on 18 Dec 2026 (176 + 12 login tests), run on Linux with Flutter 3.47.1. Not yet re-run on Saad's PC |
 | Injected faults, synthetic 5-day Civic | 5 of 5 found, 0 false alarms (development log). Software check only, **not accuracy** |
 
 ## 2. What the user sees
@@ -162,7 +162,9 @@ All stories: **None** (FYP-II). E8 was postponed on 11 Dec, but its before/after
 ### E10 Accounts and cloud
 | Story | Status | Missing |
 |---|---|---|
-| US1 Login, US2 Sync, US5 Recovery | None | |
+| US1 Login | Code done (18 Dec) | Email + password on Supabase Auth, 6-digit email code. Not run on a phone or against the live server yet. No roles (TC1 says role-based home) |
+| US5 Recovery | Code done (18 Dec) | Reset by 6-digit email code. Needs the Supabase email template change in `docs/superpowers/specs/2026-12-18-step5d-login-design.md` |
+| US2 Sync | None | Trips are not linked to the account yet; next part of Step 5d |
 | US3 Multiple vehicles | Part | Add, edit, delete and select work on the phone, without an account |
 | US4 Edit profile | Part | Car details can be edited; there is no user profile |
 
@@ -173,7 +175,7 @@ All stories: **None** (FYP-II). E8 was postponed on 11 Dec, but its before/after
 | US2 Encryption | None | The database is not encrypted |
 | US3 Consent | None | Only Android's permission prompts; no consent screen |
 | US4 Data rights | Part | Export and delete per trip on the phone |
-| US5 Secure sessions | None | Needs login |
+| US5 Secure sessions | None | Login exists; idle timeout and auto-logout not built |
 
 ### E12-E15 Fault families (pipeline only; no alerts and no named patterns)
 | Story | Status | Missing |

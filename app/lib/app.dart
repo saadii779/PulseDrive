@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/app_services.dart';
 import 'core/navigation/shell_navigation.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/auth_gate.dart';
 import 'features/shell/home_shell.dart';
 import 'features/trips/trips_controller.dart';
 
@@ -27,6 +28,7 @@ class PulseDriveApp extends StatelessWidget {
         Provider.value(value: services.exporter),
         Provider.value(value: services.background),
         Provider.value(value: services.location),
+        ChangeNotifierProvider.value(value: services.auth),
         ChangeNotifierProvider(
           create: (_) => TripsController(
             trips: services.trips,
@@ -38,7 +40,7 @@ class PulseDriveApp extends StatelessWidget {
         title: 'PulseDrive',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        home: const HomeShell(),
+        home: const AuthGate(child: HomeShell()),
       ),
     );
   }

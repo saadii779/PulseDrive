@@ -41,6 +41,7 @@ dependencies:
   uuid: ^4.7.0
   share_plus: ^13.3.1
   geolocator: ^14.2.0
+  supabase_flutter: ^2.18.5
 
 dev_dependencies:
   flutter_test:

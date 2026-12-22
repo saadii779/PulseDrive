@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/obd.dart';
+import '../services/auth/auth_service.dart';
 import '../services/background/background_service.dart';
 import '../services/export/trip_exporter.dart';
 import '../services/location/location_provider.dart';
@@ -28,6 +29,7 @@ class AppServices {
     required this.exporter,
     required this.background,
     required this.location,
+    required this.auth,
   });
 
   final Database db;
@@ -39,8 +41,10 @@ class AppServices {
   final TripExporter exporter;
   final BackgroundService background;
   final LocationProvider location;
+  final AuthService auth;
 
   Future<void> dispose() async {
+    auth.dispose();
     session.dispose();
     recorder.dispose();
     await obd.disconnect();
@@ -56,6 +60,7 @@ Future<AppServices> createAppServices({
   Database? db,
   BackgroundService? background,
   LocationProvider? location,
+  AuthService? auth,
   ObdTimings timings = const ObdTimings(),
   TripRules rules = const TripRules(),
   Duration stateWindow = const Duration(seconds: 5),
@@ -107,5 +112,6 @@ Future<AppServices> createAppServices({
     ),
     background: service,
     location: places,
+    auth: auth ?? DisabledAuthService(),
   );
 }
