@@ -1,0 +1,40 @@
+# PulseDrive app
+
+Flutter Android app, rebuilt from an empty project in December 2026.
+
+**Built:** login (Supabase Auth) and the main screens.
+**Not built:** the car connection, recording and fault checks. Every car number
+comes from `lib/data/sample_data.dart` and the app says so on screen.
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run --dart-define-from-file=supabase.json
+```
+
+## Login keys
+
+Copy `supabase.example.json` to `supabase.json` and fill in the project URL and the
+publishable key. Git ignores `supabase.json`; never commit it. Without the file the
+app still runs, but it skips login.
+
+Login needs these settings in the Supabase dashboard:
+
+- **Confirm email off** (Authentication, Sign In / Providers, Email): register logs
+  in at once. Nothing proves that the person owns the email address.
+- **Confirm email on:** needs custom SMTP and the `{{ .Token }}` templates in
+  `docs/superpowers/specs/2026-12-18-step5d-login-design.md`. Supabase's own mail
+  service writes only to the project's team and its templates send a link, not a code.
+- **Password reset** always needs the custom SMTP and the templates.
+
+## Screenshots
+
+To redraw the review screenshots:
+`flutter test test/screens/screenshots_test.dart --update-goldens --dart-define=SCREENSHOTS=true`
+
+## Credit
+
+The look and flow follow AutoPulseAI (github.com/Arslan30000/autoPulse-mobile).
+Files adapted from it say so in their header, and `docs/REUSE_FROM_AUTOPULSEAI.md`
+lists them.
