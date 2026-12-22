@@ -13,6 +13,12 @@ flutter test
 flutter run --dart-define-from-file=supabase.json
 ```
 
+## Next to the old app
+
+The application ID is `com.pulsedrive.app` and the launcher name is "PulseDrive New".
+The previous app is `com.pulsedrive.pulsedrive`, so both can be installed and the
+trips recorded in the old one stay on the phone.
+
 ## Login keys
 
 Copy `supabase.example.json` to `supabase.json` and fill in the project URL and the
