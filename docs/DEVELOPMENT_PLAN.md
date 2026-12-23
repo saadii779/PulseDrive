@@ -11,11 +11,11 @@ step starts. Epic numbers refer to report V1.10.
 | 4 | Engine-light check at trip start (0101/03/07, read-only). Python training pipeline (`ml/`): PulseDrive and AutoPulseAI loaders, Open-Meteo ambient, 5-second windows, driving state, healthy-trip gate, E12–E15 and MAF baselines (ridge / condition median / Random Forest, leave-one-day-out), abstention, 3-window events, CUSUM, synthetic faults, report, command line, Colab notebook | E2 (part), E3, E4, E5 | Done (11 Dec 2026), needs phone test (docs/PHONE_TEST_STEP4.md) |
 | 5a | Readings check and graphs: per-signal valid %, interval, longest gap and sensor-error marks (rules shared with training in `ml/reading_rules.json`); stacked graphs with zoom, gap bands, AC lines; the training pipeline leaves sensor errors out of windows | E3, E6 | Done (11 Dec 2026), needs phone test (docs/PHONE_TEST_STEP5A.md) |
 | 5b | Live driving state on the Live screen, using training's 5-second windows and Arslan's rules; state changes saved per trip; passenger Correct/Wrong checks; trip summary and graphs band; laptop re-checks phone vs training and sums the checks (report section 8) | E3 | Done (17 Dec 2026), needs phone test (docs/PHONE_TEST_STEP5B.md) |
-| 5c | In-app fault check with the accepted models, and explained alerts. Run the pipeline on Arslan's Yaris recordings and our own cars | E4, E5, E12–E15 | Next |
+| 5c | Baselining on the phone: learn each car's normal and show it, with progress and the contamination guard | E4 (US1, US2, US4, US6) | Code done (23 Dec 2026), needs car test |
 | 6 | Full trouble codes, freeze frame, readiness monitors (read-only, clearing blocked) | E2 | |
 | 5d | Login and cloud backup (brought back by Saad on 11 Dec 2026, after 5a–5c) | E10 | |
 | Later | Workshop portal | E11 | Postponed (scope decision, 11 Dec 2026) |
-| FYP-II | AI assistant, Urdu alerts, contamination guard, evaluation on real faults | E5, E8 | FYP-II |
+| FYP-II | Anomaly detection, explained alerts, AI assistant, evaluation on real faults | E4 (US3, US5, US7), E5, E8, E12–E15 | FYP-II |
 
 ## Rules we follow
 
@@ -38,7 +38,10 @@ step starts. Epic numbers refer to report V1.10.
 - Scope (11 Dec 2026): FYP-I builds the data-collection app and model training only.
   Cloud sync and login, and the workshop portal, are postponed. The AI assistant moves
   to FYP-II. Report Ch. 1 (scope) and Ch. 3 (E10, E11, workshop) must change.
-- E4: models are trained in Python on a laptop or Colab, never on the phone. Selection
+- Scope (23 Dec 2026, Saad): baselining is FYP-I, anomaly detection and alerts are FYP-II.
+  Report Ch. 1 and Ch. 3 (E4, E5, E12–E15) must say so.
+- E4 (changed 23 Dec 2026): each car's normal is learnt on the phone. Python on a laptop is
+  the reference and the Random Forest comparison. The report must change. Selection
   is leave-one-day-out from 3 days (last day for 2 days); below that, no model is made.
 - E5: a window is not judged ("unsure") when its condition cell (driving state, AC,
   5 °C band) has fewer than 30 training windows, or the outside temperature is more
