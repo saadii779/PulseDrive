@@ -51,7 +51,7 @@ flutter run --dart-define-from-file=supabase.json
 | Location | One coarse fix per trip (`geolocator`), for the weather lookup |
 | Login | Supabase Auth (email and password), see `app/README.md` |
 | Cloud data | Supabase (PostgreSQL, row-level security, storage), postponed |
-| ML engine | Python (`ml/`), pandas, scikit-learn; laptop or Colab; models exported as JSON, evaluated in Dart from Step 5 |
+| Learning a car's normal | On the phone, in Dart; Python (`ml/`, pandas, scikit-learn) on a laptop is the reference and the model comparison |
 | Weather | Open-Meteo |
 
 Note: the app is being rebuilt from an empty project since 22 Dec 2026. This table

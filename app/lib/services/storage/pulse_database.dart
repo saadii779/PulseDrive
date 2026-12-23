@@ -9,7 +9,9 @@ import 'package:sqflite/sqflite.dart';
 class PulseDatabase {
   /// 1: Step 3. 2: Step 4 adds the engine-light and trouble-code scan to trips.
   /// 3: cars belong to an account, so two people can share a phone.
-  static const version = 3;
+  /// 4: what baselining keeps: cached windows, outside temperature and the learnt
+  /// baselines; and which car is a pretend one.
+  static const version = 4;
 
   /// Opens (and on first run creates) the PulseDrive database.
   /// Tests pass an in-memory path and the FFI factory.
@@ -37,6 +39,12 @@ class PulseDatabase {
               "ALTER TABLE vehicles ADD COLUMN owner TEXT NOT NULL DEFAULT ''",
             );
           }
+          if (from < 4) {
+            await db.execute(
+              'ALTER TABLE vehicles ADD COLUMN demo INTEGER NOT NULL DEFAULT 0',
+            );
+            await _createHealth(db);
+          }
         },
       ),
     );
@@ -47,7 +55,8 @@ class PulseDatabase {
       id TEXT PRIMARY KEY, name TEXT NOT NULL, make TEXT NOT NULL,
       model TEXT NOT NULL, year INTEGER NOT NULL, transmission TEXT NOT NULL,
       engine_cc INTEGER, vin TEXT, adapter_address TEXT, adapter_name TEXT,
-      created_at INTEGER NOT NULL, owner TEXT NOT NULL DEFAULT '')''');
+      created_at INTEGER NOT NULL, owner TEXT NOT NULL DEFAULT '',
+      demo INTEGER NOT NULL DEFAULT 0)''');
     await db.execute(
       'CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)',
     );
@@ -78,6 +87,22 @@ class PulseDatabase {
       'CREATE INDEX samples_trip_time ON samples(trip_id, received_at)',
     );
     await db.execute('CREATE INDEX events_trip_time ON events(trip_id, at)');
+    await _createHealth(db);
+  }
+
+  static Future<void> _createHealth(Database db) async {
+    // Both can be worked out again from the readings or fetched again.
+    await db.execute('''CREATE TABLE trip_windows (
+      trip_id TEXT PRIMARY KEY REFERENCES trips(id) ON DELETE CASCADE,
+      version INTEGER NOT NULL, data TEXT NOT NULL)''');
+    await db.execute('''CREATE TABLE trip_weather (
+      trip_id TEXT PRIMARY KEY REFERENCES trips(id) ON DELETE CASCADE,
+      data TEXT NOT NULL)''');
+    await db.execute('''CREATE TABLE baselines (
+      vehicle_id TEXT NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+      check_name TEXT NOT NULL, version INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      PRIMARY KEY (vehicle_id, check_name))''');
   }
 
   static Future<void> _addScanColumns(Database db) async {

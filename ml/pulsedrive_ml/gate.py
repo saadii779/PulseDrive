@@ -30,6 +30,8 @@ def _reason(rec: Recording, allow_unchecked: bool, min_minutes: float) -> str | 
     stored = rec.meta.get("stored_codes", "")
     if stored not in ("", "none"):
         return "stored_codes"
+    if rec.meta.get("pending_codes", "") not in ("", "none"):
+        return "pending_codes"
     if mil == "" and not allow_unchecked:
         return "unchecked"
     return None

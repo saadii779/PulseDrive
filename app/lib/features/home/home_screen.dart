@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/services_scope.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
 import '../../models/health.dart';
 import '../codes/codes_screen.dart';
 import '../health/health_detail_screen.dart';
+import '../health/learning_view.dart';
 import 'connect_sheet.dart';
 import 'drive_status.dart';
 import 'health_ring.dart';
@@ -25,9 +25,6 @@ class HomeScreen extends StatelessWidget {
     final services = ServicesScope.of(context);
     final sample = showsSample(context);
     final car = services.session.selected;
-    final attention = SampleData.health
-        .where((h) => h.state == HealthState.attention)
-        .toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       children: [
@@ -58,16 +55,35 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        HealthRing(
-          // A new ring for a new car, so it fills again from the start.
-          key: ValueKey(sample ? null : car!.id),
-          health: sample ? SampleData.health : FamilyHealth.unchecked,
-          arrive: arrive,
-          civic: sample || car!.model.toLowerCase().contains('civic'),
+        ListenableBuilder(
+          listenable: services.learning,
+          builder: (context, _) => HealthRing(
+            // A new ring for a new car, so it fills again from the start.
+            key: ValueKey(sample ? null : car!.id),
+            health: sample
+                ? SampleData.health
+                : [
+                    for (final f in FaultFamily.values)
+                      familyView(services.learning.learning, f),
+                  ],
+            arrive: arrive,
+            civic: sample || car!.model.toLowerCase().contains('civic'),
+            onOpen: (f) => openHealthDetail(context, f, sample: sample),
+          ),
         ),
         const SizedBox(height: 22),
         if (sample) ...[
-          for (final h in attention) _AlertText(h),
+          Text(
+            'Learning what is normal for your car',
+            textAlign: TextAlign.center,
+            style: text.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Each part fills as PulseDrive learns that system from your drives.',
+            textAlign: TextAlign.center,
+            style: text.bodyMedium,
+          ),
           const SizedBox(height: 16),
           PressScale(
             child: FilledButton.icon(
@@ -110,38 +126,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The alert in plain words, straight under the ring that points at it.
-class _AlertText extends StatelessWidget {
-  const _AlertText(this.health);
-  final FamilyHealth health;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final alert = health.alert!;
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () => openHealthDetail(context, health),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        child: Column(
-          children: [
-            BiText(alert.title, center: true, style: text.headlineSmall),
-            const SizedBox(height: 8),
-            BiText(alert.what, center: true, style: text.bodyMedium),
-            const SizedBox(height: 10),
-            BiText(
-              const Bi('See what to do', 'دیکھیں کیا کرنا ہے'),
-              center: true,
-              style: text.titleMedium!.copyWith(color: AppColors.warningText),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

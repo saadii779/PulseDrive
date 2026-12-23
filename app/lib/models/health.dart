@@ -22,20 +22,17 @@ enum FaultFamily {
   final IconData icon;
 }
 
-enum HealthState {
-  /// No check has run on this car.
-  unchecked,
-  learning,
-  normal,
-  attention,
-}
+/// FYP-I learns each car's normal. It does not judge the car, so there is no
+/// "healthy" or "faulty" here.
+enum HealthState { learning, learnt }
 
 /// How far the learning period of one family has come (E4-US1).
 class LearningProgress {
   const LearningProgress({
     required this.days,
     required this.minutes,
-    required this.missing,
+    required this.fraction,
+    required this.next,
   });
   static const daysNeeded = 3;
   static const minutesNeeded = 60;
@@ -43,84 +40,23 @@ class LearningProgress {
   final int days;
   final int minutes;
 
-  /// Conditions the car has not been driven in yet.
-  final Bi missing;
+  /// 0 to 1.
+  final double fraction;
 
-  double get fraction =>
-      ((days / daysNeeded).clamp(0, 1) +
-          (minutes / minutesNeeded).clamp(0, 1)) /
-      2;
+  /// What the owner can do to finish it.
+  final Bi next;
 }
 
-/// A reading next to what is normal for this car in the present conditions.
-class NormalRange {
-  const NormalRange({
-    required this.signal,
-    required this.unit,
-    required this.value,
-    required this.low,
-    required this.high,
-    required this.scaleMin,
-    required this.scaleMax,
-    this.decimals = 0,
-  }) : assert(scaleMin < low && low < high && high < scaleMax);
-
-  final Bi signal;
-  final String unit;
-  final double value;
-  final double low;
-  final double high;
-  final double scaleMin;
-  final double scaleMax;
-  final int decimals;
-
-  bool get inside => value >= low && value <= high;
-  String format(double v) => v.toStringAsFixed(decimals);
-}
-
-/// An explained early warning (E5-US1).
-class HealthAlert {
-  const HealthAlert({
-    required this.title,
-    required this.what,
-    required this.pattern,
-    required this.nextStep,
-    required this.perTrip,
-    required this.limit,
-    required this.unit,
-  });
-  final Bi title;
-  final Bi what;
-  final Bi pattern;
-  final Bi nextStep;
-
-  /// Mean difference from normal on each trip, oldest first.
-  final List<double> perTrip;
-  final double limit;
-  final String unit;
-}
-
+/// What the app knows about one family of one car.
 class FamilyHealth {
   const FamilyHealth({
     required this.family,
     required this.state,
     required this.summary,
     required this.short,
-    this.range,
     this.learning,
-    this.alert,
+    this.facts = const [],
   });
-
-  /// Every family of a real car, until the fault checks are built.
-  static final unchecked = [
-    for (final family in FaultFamily.values)
-      FamilyHealth(
-        family: family,
-        state: HealthState.unchecked,
-        summary: const Bi('Not checked yet', 'ابھی چیک نہیں ہوا'),
-        short: const Bi('Not checked', 'چیک نہیں ہوا'),
-      ),
-  ];
 
   final FaultFamily family;
   final HealthState state;
@@ -128,12 +64,15 @@ class FamilyHealth {
 
   /// One or two words for the health ring.
   final Bi short;
-  final NormalRange? range;
+
+  /// Null once learnt.
   final LearningProgress? learning;
-  final HealthAlert? alert;
+
+  /// Learnt values in words: a name, a value, and what it was learnt from.
+  final List<(Bi, String, Bi)> facts;
 }
 
-/// The conditions a reading is judged against.
+/// The conditions of a drive.
 class DriveContext {
   const DriveContext({required this.outsideC, required this.state});
   final double? outsideC;

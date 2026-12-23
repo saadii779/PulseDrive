@@ -122,7 +122,7 @@ void main() {
     // Home shows the real car now, with nothing judged.
     expect(find.text('Sample data, not from a car'), findsNothing);
     expect(find.text('Honda Civic 2021'), findsOneWidget);
-    expect(find.text('Not checked'), findsNWidgets(4));
+    expect(find.text('Not started'), findsNWidgets(4));
     expect(find.text('Recording this drive'), findsOneWidget);
 
     await _tab(tester, 'Live');
@@ -214,9 +214,9 @@ void main() {
     await tester.pumpWidget(PulseDriveApp(services: services));
     await _tab(tester, 'Profile');
     expect(find.text('Sample data, not from a car'), findsNothing);
-    await _tap(tester, find.byType(Switch));
+    await _tap(tester, find.widgetWithText(SwitchListTile, 'Show sample data'));
     expect(find.text('Sample data, not from a car'), findsOneWidget);
-    await _tap(tester, find.byType(Switch));
+    await _tap(tester, find.widgetWithText(SwitchListTile, 'Show sample data'));
     expect(find.text('Sample data, not from a car'), findsNothing);
     await finish(tester, services);
   });

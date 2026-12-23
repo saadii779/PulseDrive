@@ -4,7 +4,7 @@ PulseDrive is a final year project (BS Software Engineering, CUST Islamabad). A 
 
 - **Team:** Saad Afraz (lead; OBD, backend, integration), Rubab Zulfiqar (app UI), Sehar Mujtaba (ML). Supervisor: Mr. Zaheer Ahmed.
 - **Deadline:** 15 June 2027.
-- **Version:** 1.0.0-dev.2, being rebuilt from an empty project since 22 Dec 2026. Built so far: login, the new look, adapter connection, live readings, trip recording and export (tested only against a fake adapter; `docs/APP_STATUS.md` section 0). The previous app (v0.6.0) is in Git history at `f228558`. **Nothing has been tested on a real car yet.**
+- **Version:** 1.0.0-dev.3, being rebuilt from an empty project since 22 Dec 2026. Built so far: login, the new look, adapter connection, live readings, trip recording and export, and learning each car's normal (tested only against a fake adapter; `docs/APP_STATUS.md` section 0). The previous app (v0.6.0) is in Git history at `f228558`. **Nothing has been tested on a real car yet.**
 
 The project was approved for its **context-aware** detection: it judges each reading against outside temperature, AC and driving state. Never simplify that to one fixed baseline or fixed thresholds.
 
@@ -38,12 +38,18 @@ Order by dependency, not by number (proposed 18 Dec 2026; confirm with Saad befo
 | Round | Epics | Content |
 |---|---|---|
 | 1 | E1, E2, E3, E6 | Close the gaps in connection, codes, context and trips, then verify in a car |
-| 2 | E4, E5 | Fault check inside the app and explained alerts (Step 5c) |
-| 3 | E12, E13, E14, E15 | The four fault families |
-| 4 | E10, E11 | Login, cloud backup, privacy (Step 5d) |
+| 2 | E4 (US1, US2, US4, US6) | Baselining: learn each car's normal on the phone |
+| 3 | E10, E11 | Login, cloud backup, privacy (Step 5d) |
+| FYP-II | E4 (US3, US5, US7), E5, E12-E15 | Anomaly detection and alerts for the four fault families |
 | FYP-II | E7, E8, E9 | Service log, workshop portal, AI assistant |
 
-E12-E15 run on E4's engine, and E4 needs real trips. Do not start Round 2 until E1, E3 and E6 have passed in at least one car: wrong readings give a wrong baseline.
+**Scope, 23 Dec 2026 (Saad): baselining is FYP-I, anomaly detection is FYP-II.** The FYP-I app
+must not score drives, raise alerts or say that a car is healthy. The detection engine written
+before that decision is kept, tested but without screens, on branch `claude/fault-checks`.
+
+Saad also chose to build and test the app before the first car test. A baseline from a car is
+not to be trusted until E1, E3 and E6 have passed in at least one car: wrong readings give a
+wrong baseline.
 
 **For each epic**
 1. Compare its stories with the code: built, gap, missing. Show Saad the list and get his yes.
@@ -93,7 +99,8 @@ Flutter 3.47.1 is in `C:\src` (PATH has `C:\src\bin`). Android SDK platform 36, 
 | State fixture | `app/test/driving/driving_state_test.dart` | `ml/tests/fixtures/driving_state_cases.json` |
 | Trip CSV | `app/lib/services/export/trip_csv.dart` | `ml/pulsedrive_ml/io.py`, `docs/CSV_FORMAT.md` |
 | Signal names | `ObdParameter` in `app/lib/models/obd.dart` | `ml/pulsedrive_ml/names.py` |
-| Model evaluation (Step 5c) | not built yet | `predict_from_json` in `models.py`; must match to 1e-6 |
+| Learning and prediction | `app/lib/services/health/` (`condition_model.dart`, `baseline.dart`, `drive_window.dart`) | `models.py`, `selection.py`, `targets.py`; both checked against `ml/tests/fixtures/baseline_cases.json` to 1e-6 |
+| Which trips teach | `teachBlock` in `learning.dart` | `gate.py` (the phone is stricter: 5 minutes, 80% usable) |
 
 ## Decisions already made (do not reopen without a reason)
 
@@ -101,11 +108,13 @@ Flutter 3.47.1 is in `C:\src` (PATH has `C:\src\bin`). Android SDK platform 36, 
 - **Petrol cars only.** No CNG handling.
 - **AC:** one-tap toggle now; automatic inference is only a later fallback.
 - **Models:** ridge and condition median are the baseline, Random Forest is the comparison. LightGBM was dropped. No failure-date prediction.
-- **Training runs on a laptop or Colab**, never on the phone. The phone will only evaluate exported JSON.
-- **Detection:** three 5-second windows in a row make an event; CUSUM across trips finds slow drift; an alert comes from CUSUM, not from one spike.
+- **Each car's normal is learnt on the phone** (ridge and condition median), agreed by Saad on 23 Dec 2026. Python on a laptop stays the reference and runs the Random Forest comparison. The report still says laptop only and must change.
+- **Detection (FYP-II):** three 5-second windows in a row make an event; CUSUM across trips finds slow drift; an alert comes from CUSUM, not from one spike.
 - **Login:** Supabase Auth, email and password, as built on 18 Dec 2026 (this matches the report).
 - **AI assistant (FYP-II):** self-hosted open-source model with RAG, no fine-tuning.
 - **Look:** light green theme with the four-part health ring around a real Civic photo (Saad's pick, 22 Dec 2026, replacing the dark theme). Motion must show something real (a reading, a state, an arrival), stop by itself, and respect the phone's "remove animations" setting. Photo credit: `app/assets/car/CREDIT.txt` and About.
+- **Outside temperature:** from the car (PID 46), else Open-Meteo after the owner agrees, else missing.
+- **Adapter:** Vgate iCar Pro BT3.0 (photo from Saad, 23 Dec 2026). Pairs as `V-LINK`, PIN 1234, and sleeps about 30 minutes after the car stops, according to shop listings.
 - **Data:** the team's own cars, Arslan's Yaris recordings for development only, and a partner workshop for before/after-repair data.
 
 **Dropped, do not build:** subscription and billing, nearby-workshop finder, mechanic search, parts prices, repair-cost estimates, iOS.
@@ -114,7 +123,7 @@ Flutter 3.47.1 is in `C:\src` (PATH has `C:\src\bin`). Android SDK platform 36, 
 
 ## Open questions for Saad
 
-1. Which ELM327 adapter (exact model)? Needed before the first car test.
+1. Does the approved proposal promise any alert in FYP-I?
 2. What is the third test car? `ml/cars.json` has only Civic and Alto, plus Arslan's Yaris.
 3. Is Arslan's permission in writing? His repo has no licence file.
 4. Report V1.10 is not on this computer (only V1.8). Can he add it?

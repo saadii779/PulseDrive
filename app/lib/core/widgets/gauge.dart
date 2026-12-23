@@ -1,7 +1,6 @@
 // Adapted from AutoPulseAI (github.com/Arslan30000/autoPulse-mobile),
-// lib/core/widgets/telemetry_gauge.dart, used with credit. PulseDrive changes:
-// the band that is normal for the car can be drawn on the dial, and the needle
-// is hidden when there is no reading.
+// lib/core/widgets/telemetry_gauge.dart, used with credit. PulseDrive change:
+// the needle is hidden when there is no reading.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -19,7 +18,6 @@ class Gauge extends StatelessWidget {
     this.minimum = 0,
     this.divisions = 6,
     this.tickDivisor = 1,
-    this.normal,
   });
   final String label;
   final String unit;
@@ -30,14 +28,11 @@ class Gauge extends StatelessWidget {
   final double maximum;
   final int divisions;
   final double tickDivisor;
-  final (double, double)? normal;
 
   @override
   Widget build(BuildContext context) {
     final v = value;
     final text = v == null ? '--' : v.round().toString();
-    final outside =
-        v != null && normal != null && (v < normal!.$1 || v > normal!.$2);
     return Semantics(
       label: v == null ? '$label: no reading' : '$label: $text $unit',
       child: ExcludeSemantics(
@@ -60,11 +55,7 @@ class Gauge extends StatelessWidget {
                     ),
                     curve: const NeedleCurve(),
                     builder: (context, needle, child) => CustomPaint(
-                      painter: _GaugePainter(
-                        this,
-                        outside ? AppColors.warning : AppColors.primary,
-                        v == null ? null : needle,
-                      ),
+                      painter: _GaugePainter(this, v == null ? null : needle),
                       child: child,
                     ),
                     child: Padding(
@@ -112,9 +103,8 @@ class Gauge extends StatelessWidget {
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter(this.gauge, this.accent, this.needle);
+  _GaugePainter(this.gauge, this.needle);
   final Gauge gauge;
-  final Color accent;
 
   /// Where the needle points now, or null when there is no reading.
   final double? needle;
@@ -145,7 +135,7 @@ class _GaugePainter extends CustomPainter {
 
     arc(0, 1, AppColors.track, radius);
     final value = needle;
-    if (value != null) arc(0, fraction(value), accent, radius);
+    if (value != null) arc(0, fraction(value), AppColors.primary, radius);
 
     final ticks = gauge.divisions * 5;
     for (var i = 0; i <= ticks; i++) {
@@ -180,15 +170,6 @@ class _GaugePainter extends CustomPainter {
             Offset(text.width / 2, text.height / 2),
       );
     }
-    final normal = gauge.normal;
-    if (normal != null) {
-      arc(
-        fraction(normal.$1),
-        fraction(normal.$2),
-        AppColors.normal,
-        radius - size.width * .04,
-      );
-    }
     if (value == null) return;
     final angle = _start + _sweep * fraction(value);
     final w = size.width * .012;
@@ -200,9 +181,13 @@ class _GaugePainter extends CustomPainter {
     canvas
       ..drawPath(
         Path()..addPolygon([tip, left, tail, right], true),
-        Paint()..color = accent,
+        Paint()..color = AppColors.primary,
       )
-      ..drawCircle(center, size.width * .026, Paint()..color = accent)
+      ..drawCircle(
+        center,
+        size.width * .026,
+        Paint()..color = AppColors.primary,
+      )
       ..drawCircle(
         center,
         size.width * .010,
@@ -211,8 +196,5 @@ class _GaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GaugePainter old) =>
-      old.needle != needle ||
-      old.gauge.normal != gauge.normal ||
-      old.accent != accent;
+  bool shouldRepaint(_GaugePainter old) => old.needle != needle;
 }

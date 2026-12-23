@@ -3,11 +3,13 @@
 Flutter Android app, rebuilt from an empty project in December 2026.
 
 **Built:** login (Supabase Auth), adapter connection, live readings, trip recording,
-graphs and CSV export. Tested against a fake adapter only, not on a phone or a car.
-**Not built:** fault checks, alerts, code meanings and cloud backup. Until a car is
+graphs, CSV export, and learning each car's normal (Health tab). Tested against a fake
+adapter and generated drives only, not on a phone or a car.
+**Not built:** code meanings and cloud backup. Fault detection and alerts are FYP-II. Until a car is
 added, the screens show `lib/data/sample_data.dart` and say so.
 
-No adapter? Connect, then choose **Simulated car**. Phone test steps:
+No adapter? Connect, then choose **Simulated car**. To see learning without a week of
+driving: Profile, My cars, **Try a demo car**, then Health, **Drive one more day**. Phone test steps:
 `docs/PHONE_TEST_CONNECTION.md`.
 
 ```powershell

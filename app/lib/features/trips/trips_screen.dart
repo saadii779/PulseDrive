@@ -49,18 +49,7 @@ class _TripPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(trip.when, style: text.titleMedium)),
-              if (trip.flagged != null)
-                Icon(
-                  Icons.warning_amber_rounded,
-                  size: 21,
-                  color: AppColors.warning,
-                  semanticLabel: '${trip.flagged!.label.en} alert',
-                ),
-            ],
-          ),
+          Text(trip.when, style: text.titleMedium),
           const SizedBox(height: 3),
           Text(
             '${trip.km} km in ${trip.minutes} min, ${trip.outsideC} °C outside',

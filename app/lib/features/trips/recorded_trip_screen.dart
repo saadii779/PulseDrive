@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_services.dart';
 import '../../core/driving_state_style.dart';
 import '../../core/format.dart';
 import '../../core/services_scope.dart';
@@ -74,14 +75,16 @@ class _RecordedTripScreenState extends State<RecordedTripScreen> {
   }
 
   Future<void> _setTag(TripTag tag) async {
-    final trips = ServicesScope.read(context).trips;
+    final AppServices(:trips, :learning) = ServicesScope.read(context);
     await trips.updateNotes(_trip.id, tag: tag, note: _trip.note);
+    // What is normal may change with it, in either direction.
+    unawaited(learning.refresh());
     final trip = await trips.trip(_trip.id);
     if (mounted) setState(() => _trip = trip);
   }
 
   Future<void> _delete() async {
-    final trips = ServicesScope.read(context).trips;
+    final AppServices(:trips, :learning) = ServicesScope.read(context);
     final navigator = Navigator.of(context);
     final yes = await showDialog<bool>(
       context: context,
@@ -106,6 +109,7 @@ class _RecordedTripScreenState extends State<RecordedTripScreen> {
     );
     if (yes != true) return;
     await trips.delete(_trip.id);
+    unawaited(learning.refresh());
     navigator.pop();
   }
 
@@ -179,7 +183,8 @@ class _RecordedTripScreenState extends State<RecordedTripScreen> {
           Text(
             isSimulated(_trip)
                 ? 'Simulated trips are always tests.'
-                : 'Only normal drives will teach PulseDrive what is normal.',
+                : 'A known fault or a test never teaches PulseDrive what is '
+                      'normal.',
             style: text.bodyMedium,
           ),
           const SizedBox(height: 10),

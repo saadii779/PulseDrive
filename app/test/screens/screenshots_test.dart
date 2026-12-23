@@ -9,6 +9,7 @@ import 'package:pulsedrive/core/widgets/car_photo.dart';
 import 'package:pulsedrive/main.dart';
 import 'package:pulsedrive/models/obd.dart';
 import 'package:pulsedrive/models/trip.dart';
+import 'package:pulsedrive/services/health/demo_car.dart';
 import 'package:pulsedrive/services/obd/simulated_car.dart';
 
 import '../support/fake_auth.dart';
@@ -103,13 +104,13 @@ void main() {
       code: FakeAuthService.code,
     );
     await shot('home');
-    await tester.tap(find.text('Radiator fan may be weak'));
-    await shot('alert');
-    await back();
     await tab('Live');
     await shot('live');
     await tab('Health');
     await shot('health');
+    await tester.tap(find.text('Cooling'));
+    await shot('health_detail');
+    await back();
     await tab('Trips');
     await shot('trips');
     await tester.tap(find.text('Today, 8:10 AM'));
@@ -119,8 +120,7 @@ void main() {
     await tester.tap(find.text('اردو'));
     await shot('profile');
     await tab('Home');
-    await tester.tap(find.text('ریڈی ایٹر کا پنکھا کمزور ہو سکتا ہے'));
-    await shot('alert_urdu');
+    await shot('home_urdu');
   });
 
   testWidgets('screens with a car', skip: !_enabled, (tester) async {
@@ -188,6 +188,57 @@ void main() {
     await tap(find.text('Trouble codes'));
     await shot('codes_real');
     await finish(tester, services);
+  });
+
+  testWidgets('learning screens', skip: !_enabled, (tester) async {
+    await tester.runAsync(_loadFonts);
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final services = await pumpApp(tester);
+    Future<void> shot(String name) async {
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/$name.png'),
+      );
+    }
+
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage(CarPhoto.asset),
+        tester.element(find.byType(MaterialApp)),
+      );
+      final car = await services.session.addVehicle(demoCarDraft);
+      await addDemoDrives(services.trips, car.id, count: 3);
+      await services.learning.refresh();
+    });
+    await shot('learning_home');
+    await tap(find.text('Health').last);
+    await shot('learning_health');
+    await tester.runAsync(() async {
+      final car = services.session.selected!.id;
+      await addDemoDrives(services.trips, car, count: 9);
+      final trips = await services.trips.list(vehicleId: car);
+      await services.trips.updateNotes(trips.first.id, tag: TripTag.knownFault);
+      await services.learning.refresh();
+    });
+    await shot('learnt_health');
+    await tap(find.text('Cooling'));
+    await shot('learnt_cooling');
+    await tap(find.text('Highway'));
+    await tap(find.text('AC off'));
+    await shot('learnt_cooling_other');
+    await tester.drag(find.byType(Slider), const Offset(300, 0));
+    await shot('learnt_cooling_unknown');
+    await tap(find.byType(BackButton));
+    await tap(find.text('Home').last);
+    await shot('learnt_home');
   });
 }
 

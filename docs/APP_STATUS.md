@@ -2,7 +2,7 @@
 
 ## 0. Rebuild, 22 Dec 2026 (read this first)
 
-The app is being rebuilt from an empty project, version **1.0.0-dev.2+11**. Everything
+The app is being rebuilt from an empty project, version **1.0.0-dev.3+12**. Everything
 below section 0 describes the **previous** app (v0.6.0, commit `f228558`), which is no
 longer in `app/`. It stays here as the list of what the rebuild must bring back.
 
@@ -18,13 +18,27 @@ longer in `app/`. It stays here as the list of what the rebuild must bring back.
 | Recording with the screen locked or the app swiped away | Swiped away: worked in the Android 12 emulator on 23 Dec 2026 (one trip, 4 min, longest gap 3.9 s, simulated car). Screen lock: not tried | No |
 | Separate cars and trips per account | Done, automated tests pass | No |
 | Simulated car, for trying the app without an adapter | Done, automated tests pass | No |
-| Fault checks and alerts | Not built | No |
+| Baselining: learn each car's normal on the phone (E4) | Done, tested on generated drives only | No |
+| Outside temperature from Open-Meteo, after the owner agrees (E3-US1) | Done, tests use a made-up answer; the app itself has never called the service | No |
+| Demo car with pretend drives | Done, automated tests pass. On 23 Dec 2026 it learnt all four systems in the Android 12 emulator and kept them after the app was closed | No |
+| Fault detection and alerts | FYP-II. Engine kept on branch `claude/fault-checks`, no screens | No |
 | Cloud backup | Not built | No |
 
 Look since 22 Dec 2026: light green theme, a four-part health ring around a Civic
 photo, and motion that stops by itself. Seen in test screenshots only, not on a phone.
 
-Design: `docs/superpowers/specs/2026-12-22-connection-and-recording-design.md`.
+**E4 after 23 Dec 2026** (code done, no car verified):
+
+| Story | State |
+|---|---|
+| US1 Baselining period | Done: three days, 60 usable minutes, three minutes each of idle, town and highway. Progress is shown |
+| US2 Conditional model | Done: ridge or condition median, whichever is better on days it did not see; stored with a version. Matches the Python pipeline within 1e-6 |
+| US4 Contamination guard | Part: engine light, stored and pending codes, tags, short and patchy drives and impossible readings are left out, and the owner sees why. Readiness monitors are not read. A fault without any code during the first days would still be learnt |
+| US6 Learn again after a repair | Done per family, can be undone. There is no service log to start it from (E7) |
+| US3, US5, US7 Detection, sensitivity | FYP-II |
+
+Designs: `docs/superpowers/specs/2026-12-23-baselining-design.md` and
+`docs/superpowers/specs/2026-12-22-connection-and-recording-design.md`.
 What to try on a phone: `docs/PHONE_TEST_CONNECTION.md`. The older `PHONE_TEST_STEP*`
 files describe the previous app's screens.
 

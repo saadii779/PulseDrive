@@ -1,6 +1,7 @@
 import 'package:pulsedrive/models/obd.dart';
 import 'package:pulsedrive/models/trip.dart';
 import 'package:pulsedrive/services/background/background_service.dart';
+import 'package:pulsedrive/services/health/weather.dart';
 import 'package:pulsedrive/services/location/location_provider.dart';
 import 'package:pulsedrive/services/storage/trip_repository.dart';
 
@@ -97,5 +98,28 @@ class FakeBackgroundService implements BackgroundService {
   Future<void> requestBatteryUnrestricted() async {
     calls.add('requestBatteryUnrestricted');
     battery = true;
+  }
+}
+
+/// Outside temperature without internet: [celsius] at every hour.
+class FakeWeather implements WeatherSource {
+  FakeWeather({this.celsius = 30});
+  double celsius;
+  bool offline = false;
+  int asked = 0;
+
+  @override
+  Future<HourlyTemperature?> hourly(
+    double lat,
+    double lon,
+    DateTime from,
+    DateTime to,
+  ) async {
+    asked++;
+    if (offline) throw StateError('No internet');
+    return HourlyTemperature([
+      (from.subtract(const Duration(hours: 1)), celsius),
+      (to.add(const Duration(hours: 1)), celsius),
+    ]);
   }
 }

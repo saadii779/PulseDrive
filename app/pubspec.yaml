@@ -1,7 +1,7 @@
 name: pulsedrive
 description: "PulseDrive: context-aware car health monitoring (FYP, CUST)."
 publish_to: 'none'
-version: 1.0.0-dev.2+11
+version: 1.0.0-dev.3+12
 
 environment:
   sdk: ^3.13.1

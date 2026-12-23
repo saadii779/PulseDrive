@@ -16,15 +16,18 @@ def test_gate_reasons():
                         "pending_codes": "none"})
     codes = trip(2, scan={"mil_on": "0", "dtc_count": "1", "stored_codes": "P0420",
                           "pending_codes": "none"})
+    pending = trip(6, scan={"mil_on": "0", "dtc_count": "0", "stored_codes": "none",
+                            "pending_codes": "P0480"})
     tagged = trip(3, tag="test")
     short = trip(4, minutes=0.5)
     unchecked = trip(5, scan={})
     unchecked.meta.update({"mil_on": "", "scan_utc": ""})
-    result = gate_trips([healthy, mil, codes, tagged, short, unchecked])
+    result = gate_trips([healthy, mil, codes, pending, tagged, short, unchecked])
     assert [r.trip_id for r in result.accepted] == [healthy.trip_id]
     assert result.rejected == {
         mil.trip_id: "mil_on",
         codes.trip_id: "stored_codes",
+        pending.trip_id: "pending_codes",
         tagged.trip_id: "tag:test",
         short.trip_id: "short",
         unchecked.trip_id: "unchecked",

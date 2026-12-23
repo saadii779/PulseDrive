@@ -1,4 +1,6 @@
 data/
+# The sample values of the app's screens are code, not recordings.
+!/app/lib/data/
 *.csv
 # Test fixtures are small, synthetic and part of the format contract.
 !ml/tests/fixtures/*.csv

@@ -6,7 +6,6 @@ import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/gauge.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
-import '../../models/health.dart';
 import '../../models/trip.dart';
 import 'real_live.dart';
 
@@ -24,7 +23,6 @@ class _SampleLive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final range = SampleData.of(FaultFamily.cooling).range!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       children: [
@@ -46,9 +44,9 @@ class _SampleLive extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
+        const Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Panel(
                 padding: EdgeInsets.all(12),
                 child: Gauge(
@@ -61,38 +59,17 @@ class _SampleLive extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Panel(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(12),
                 child: Gauge(
                   label: 'Coolant',
                   unit: '°C',
                   value: SampleData.coolant,
                   maximum: 140,
                   divisions: 7,
-                  normal: (range.low, range.high),
                 ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Container(
-              width: 18,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.normal,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Green is normal for this car in these conditions',
-                style: text.bodySmall,
               ),
             ),
           ],
@@ -122,7 +99,7 @@ class _SampleLive extends StatelessWidget {
   }
 }
 
-/// What the readings are judged against: driving state, outside heat and AC.
+/// The conditions of the drive: driving state, outside heat and AC.
 class _Conditions extends StatefulWidget {
   const _Conditions();
 

@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pulsedrive/models/trip.dart';
+import 'package:pulsedrive/services/storage/health_repository.dart';
 import 'package:pulsedrive/services/storage/pulse_database.dart';
 import 'package:pulsedrive/services/storage/trip_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -95,8 +97,90 @@ void main() {
       ]),
     );
     // Cars from before accounts wait for the first account to claim them.
-    expect((await db.query('vehicles')).single['owner'], '');
+    final car = (await db.query('vehicles')).single;
+    expect(car['owner'], '');
+    expect(car['demo'], 0);
     await db.close();
     await dir.delete(recursive: true);
   });
+
+  test(
+    'version 4 adds baselining and keeps the readings of version 3',
+    () async {
+      sqfliteFfiInit();
+      final dir = await Directory.systemTemp.createTemp('pd_migration');
+      final path = '${dir.path}/pulsedrive.db';
+      final v3 = await databaseFactoryFfiNoIsolate.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 3,
+          onCreate: (db, _) async {
+            for (final sql in v1Schema) {
+              await db.execute(sql);
+            }
+            for (final column in [
+              'mil_on INTEGER',
+              'dtc_count INTEGER',
+              'stored_codes TEXT',
+              'pending_codes TEXT',
+              'scan_at INTEGER',
+            ]) {
+              await db.execute('ALTER TABLE trips ADD COLUMN $column');
+            }
+            await db.execute(
+              "ALTER TABLE vehicles ADD COLUMN owner TEXT NOT NULL DEFAULT ''",
+            );
+          },
+        ),
+      );
+      await v3.insert('vehicles', {
+        'id': 'car-1',
+        'name': 'Civic',
+        'make': 'Honda',
+        'model': 'Civic',
+        'year': 2021,
+        'transmission': 'automatic',
+        'created_at': 0,
+        'owner': 'saad',
+      });
+      await v3.insert('trips', {
+        'id': 'trip-1',
+        'vehicle_id': 'car-1',
+        'started_at': 1000,
+        'ended_at': 61000,
+        'end_reason': 'engine_off',
+        'mil_on': 0,
+        'tag': 'known_fault',
+      });
+      await v3.insert('samples', {
+        'trip_id': 'trip-1',
+        'pid': 12,
+        'value': 800.0,
+        'quality': 'valid',
+        'requested_at': 1000,
+        'received_at': 1100,
+        'latency_ms': 100,
+      });
+      await v3.close();
+
+      final db = await PulseDatabase.open(
+        path: path,
+        factory: databaseFactoryFfiNoIsolate,
+        singleInstance: false,
+      );
+      final trip = (await TripRepository(db).list()).single;
+      expect(trip.milOn, isFalse);
+      expect(trip.tag, TripTag.knownFault);
+      expect(await TripRepository(db).samples('trip-1'), hasLength(1));
+      expect((await db.query('vehicles')).single['owner'], 'saad');
+      final store = HealthRepository(db);
+      await store.saveWindows('trip-1', const []);
+      expect(await store.windows('trip-1'), isEmpty);
+      // Deleting a trip takes what was worked out from it along.
+      await TripRepository(db).delete('trip-1');
+      expect(await store.windows('trip-1'), isNull);
+      await db.close();
+      await dir.delete(recursive: true);
+    },
+  );
 }

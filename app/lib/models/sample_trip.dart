@@ -5,8 +5,6 @@ class TripSignal {
     required this.name,
     required this.unit,
     required this.values,
-    required this.low,
-    required this.high,
     this.decimals = 0,
   });
   final String name;
@@ -14,8 +12,6 @@ class TripSignal {
 
   /// Evenly spaced over the trip. Null is a missing reading and stays a gap.
   final List<double?> values;
-  final double low;
-  final double high;
   final int decimals;
 }
 
@@ -27,7 +23,6 @@ class SampleTrip {
     required this.outsideC,
     required this.acMinutes,
     required this.stateMinutes,
-    this.flagged,
     this.signals = const [],
   });
   final String when;
@@ -38,7 +33,6 @@ class SampleTrip {
   /// Null when nobody tapped the AC button on this trip.
   final int? acMinutes;
   final Map<String, int> stateMinutes;
-  final FaultFamily? flagged;
   final List<TripSignal> signals;
 }
 

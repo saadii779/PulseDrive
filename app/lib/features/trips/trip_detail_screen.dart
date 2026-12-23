@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/widgets/panel.dart';
-import '../../data/sample_data.dart';
 import '../../models/sample_trip.dart';
-import '../health/health_detail_screen.dart';
 import 'signal_chart.dart';
 import 'state_bar.dart';
 import 'trips_screen.dart';
@@ -17,7 +13,6 @@ class TripDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final ac = trip.acMinutes;
-    final flagged = trip.flagged;
     return Scaffold(
       appBar: AppBar(title: Text(trip.when)),
       body: ListView(
@@ -42,28 +37,6 @@ class TripDetailScreen extends StatelessWidget {
             ),
           const SizedBox(height: 16),
           StateBar(sampleStates(trip)),
-          if (flagged != null) ...[
-            const SizedBox(height: 20),
-            Panel(
-              outline: AppColors.warning,
-              onTap: () => openHealthDetail(context, SampleData.of(flagged)),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    color: AppColors.warning,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      '${flagged.label.en} was outside normal on this trip',
-                      style: text.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
           for (final signal in trip.signals) ...[
             const SizedBox(height: 26),
             Text('${signal.name} (${signal.unit})', style: text.titleLarge),
@@ -73,8 +46,7 @@ class TripDetailScreen extends StatelessWidget {
           if (trip.signals.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              'The green band is normal for this car. A break in the line means '
-              'the adapter gave no reading.',
+              'A break in the line means the adapter gave no reading.',
               style: text.bodySmall,
             ),
           ] else ...[
