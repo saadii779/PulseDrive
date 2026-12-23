@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:pulsedrive/core/app_services.dart';
 import 'package:pulsedrive/services/auth/auth_service.dart';
+import 'package:pulsedrive/services/health/weather.dart';
 import 'package:pulsedrive/services/recording/trip_state_machine.dart';
 import 'package:pulsedrive/services/session/drive_session.dart';
 
@@ -18,6 +19,8 @@ Future<AppServices> testServices({
   FakeLocation? location,
   List<List<String>>? shared,
   AuthService? auth,
+  WeatherSource? weather,
+  bool isolates = false,
   Duration stateWindow = const Duration(seconds: 5),
 }) async => createAppServices(
   transport: car ?? FakeCar(),
@@ -31,6 +34,8 @@ Future<AppServices> testServices({
   sessionTimings: const SessionTimings(),
   observeLifecycle: false,
   autoConnect: false,
+  weather: weather ?? FakeWeather(),
+  isolates: isolates,
   share: (paths) async => shared?.add(paths),
   tempDir: () async => Directory.systemTemp.createTempSync('pulsedrive_test'),
 );

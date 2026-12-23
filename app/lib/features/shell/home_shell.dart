@@ -100,7 +100,8 @@ class _SampleNotice extends StatelessWidget {
     final simulated =
         obd.status != ObdConnectionStatus.disconnected &&
         (obd.device?.isSimulated ?? false);
-    if (!sample && !simulated) return const SizedBox.shrink();
+    final demo = ServicesScope.of(context).session.selected?.demo ?? false;
+    if (!sample && !simulated && !demo) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
       color: AppColors.surfaceHigh,
@@ -108,6 +109,8 @@ class _SampleNotice extends StatelessWidget {
       child: Text(
         sample
             ? 'Sample data, not from a car'
+            : demo
+            ? 'Demo car with pretend drives'
             : 'Simulated car, not a real one',
         style: const TextStyle(
           fontSize: 12.5,

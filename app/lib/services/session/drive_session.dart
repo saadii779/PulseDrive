@@ -157,6 +157,10 @@ class DriveSession extends ChangeNotifier with WidgetsBindingObserver {
   /// connects. Throws [StateError] when no car is selected.
   Future<void> connect(ObdDevice device) async {
     if (_selected == null) throw StateError('Choose a car first');
+    if (_selected!.demo && !device.isSimulated) {
+      // A real drive saved under the pretend car would be lost to its own car.
+      throw StateError('Choose your own car first');
+    }
     _vinConflict = null;
     recorder.blocked = false;
     _vinCheckedFor = null;

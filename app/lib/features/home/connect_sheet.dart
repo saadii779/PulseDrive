@@ -96,6 +96,7 @@ class _ConnectSheetState extends State<_ConnectSheet> {
   Widget _adapter(BuildContext context, AppServices services) {
     final text = Theme.of(context).textTheme;
     final obd = services.obd;
+    final demo = services.session.selected!.demo;
     final busy =
         _starting ||
         obd.isBusy ||
@@ -183,10 +184,20 @@ class _ConnectSheetState extends State<_ConnectSheet> {
           ),
         ],
         const SizedBox(height: 10),
-        if (obd.loadingDevices) const LinearProgressIndicator(),
-        for (final device in obd.devices)
-          _device(device, Icons.bluetooth_rounded, device.address),
-        if (!obd.loadingDevices && obd.devices.isEmpty && obd.error == null)
+        if (demo)
+          Text(
+            'The demo car has no adapter. Choose your own car in Profile, My '
+            'cars, to record a real drive.',
+            style: text.bodyMedium!.copyWith(color: AppColors.warningText),
+          ),
+        if (!demo && obd.loadingDevices) const LinearProgressIndicator(),
+        if (!demo)
+          for (final device in obd.devices)
+            _device(device, Icons.bluetooth_rounded, device.address),
+        if (!demo &&
+            !obd.loadingDevices &&
+            obd.devices.isEmpty &&
+            obd.error == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Text('No paired adapters yet.', style: text.titleSmall),
@@ -214,7 +225,8 @@ class _ConnectSheetState extends State<_ConnectSheet> {
         const SizedBox(height: 4),
         Text(
           'PulseDrive only reads from the car. It saves one approximate '
-          'location per trip, to know the outside temperature later.',
+          'location per trip, to look up the outside temperature if you allow '
+          'it.',
           style: text.bodySmall,
         ),
       ],

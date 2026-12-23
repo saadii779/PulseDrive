@@ -6,7 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/motion.dart';
 import '../../models/sample_trip.dart';
 
-/// One signal over a trip, on top of the band that was normal for the car.
+/// One signal over a trip.
 /// A missing reading breaks the line; nothing is drawn across it.
 class SignalChart extends StatelessWidget {
   const SignalChart(this.signal, {super.key, required this.minutes});
@@ -22,7 +22,7 @@ class SignalChart extends StatelessWidget {
     return Semantics(
       label:
           '${signal.name} over $minutes minutes, from $lo to $hi '
-          '${signal.unit}. Normal is ${signal.low} to ${signal.high}.',
+          '${signal.unit}.',
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,8 +65,8 @@ class _SignalPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final read = signal.values.whereType<double>();
-    var lo = math.min(read.reduce(math.min), signal.low);
-    var hi = math.max(read.reduce(math.max), signal.high);
+    var lo = read.reduce(math.min);
+    var hi = read.reduce(math.max);
     final pad = (hi - lo) * .08;
     lo -= pad;
     hi += pad;
@@ -74,20 +74,7 @@ class _SignalPainter extends CustomPainter {
     double x(int i) =>
         gutter + (size.width - gutter) * i / (signal.values.length - 1);
 
-    canvas.drawRect(
-      Rect.fromLTRB(gutter, y(signal.high), size.width, y(signal.low)),
-      Paint()..color = AppColors.normal.withValues(alpha: .20),
-    );
-    double? lastLabel;
-    for (final v in [signal.low, signal.high, hi - pad, lo + pad]) {
-      if (lastLabel != null &&
-          [
-            signal.low,
-            signal.high,
-          ].any((n) => n != v && (y(n) - y(v)).abs() < 16)) {
-        continue;
-      }
-      lastLabel = v;
+    for (final v in [hi - pad, lo + pad]) {
       final p = TextPainter(
         text: TextSpan(text: v.toStringAsFixed(signal.decimals), style: style),
         textDirection: TextDirection.ltr,

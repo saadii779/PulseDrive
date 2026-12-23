@@ -32,25 +32,37 @@ void main() {
     expect(find.text('Is the AC on?'), findsNothing);
   });
 
-  testWidgets('an alert opens with its next step and evidence', (tester) async {
+  testWidgets('a learnt system shows its normal, and says it is no check-up', (
+    tester,
+  ) async {
     await pumpApp(tester);
+    await open(tester, 'Health');
+    await tester.tap(find.text('Cooling'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Radiator fan may be weak'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Radiator fan may be weak'));
-    await tester.pumpAndSettle();
-    expect(find.text('What to do'), findsOneWidget);
-    expect(find.text('Difference from normal, trip by trip'), findsOneWidget);
+    expect(find.text('91 to 95 °C'), findsOneWidget);
+    expect(
+      find.textContaining('not a check that the car is healthy'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('alerts switch to Urdu, right to left', (tester) async {
+  testWidgets('nothing in the app claims to find faults', (tester) async {
+    await pumpApp(tester);
+    for (final tab in ['Home', 'Live', 'Health', 'Trips', 'Profile']) {
+      await open(tester, tab);
+      expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+      expect(find.textContaining('may be weak'), findsNothing);
+    }
+  });
+
+  testWidgets('health texts switch to Urdu, right to left', (tester) async {
     await pumpApp(tester);
     await open(tester, 'Profile');
     await tester.tap(find.text('اردو'));
     await tester.pumpAndSettle();
     await open(tester, 'Home');
-    final title = SampleData.of(FaultFamily.cooling).alert!.title.ur;
-    final widget = tester.widget<Text>(find.text(title));
+    final title = SampleData.of(FaultFamily.cooling).short.ur;
+    final widget = tester.widget<Text>(find.text(title).first);
     expect(widget.textDirection, TextDirection.rtl);
   });
 
@@ -95,10 +107,10 @@ void main() {
     await pumpApp(tester);
     await tester.pumpAndSettle();
     for (final (label, detail) in [
-      ('Battery', 'Charging as usual'),
-      ('Fuel mixture', 'Still learning this car'),
-      ('Idle', 'Steady as usual'),
-      ('Cooling', 'Radiator fan may be weak'),
+      ('Battery', 'Learnt from 9 drives'),
+      ('Fuel mixture', 'Still learning'),
+      ('Idle', 'Learnt from 9 drives'),
+      ('Cooling', 'Learnt from 9 drives'),
     ]) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
@@ -168,17 +180,5 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: tab);
     }
-  });
-
-  test('learning needs both days and minutes', () {
-    const missing = Bi('', '');
-    expect(
-      const LearningProgress(days: 9, minutes: 0, missing: missing).fraction,
-      .5,
-    );
-    expect(
-      const LearningProgress(days: 3, minutes: 60, missing: missing).fraction,
-      1,
-    );
   });
 }

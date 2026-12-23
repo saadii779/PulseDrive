@@ -7,6 +7,8 @@ import '../models/obd.dart';
 import '../services/auth/auth_service.dart';
 import '../services/background/background_service.dart';
 import '../services/export/trip_exporter.dart';
+import '../services/health/learning_service.dart';
+import '../services/health/weather.dart';
 import '../services/location/location_provider.dart';
 import '../services/obd/bluetooth_transport.dart';
 import '../services/obd/obd_controller.dart';
@@ -14,6 +16,7 @@ import '../services/obd/simulated_car.dart';
 import '../services/recording/trip_recorder.dart';
 import '../services/recording/trip_state_machine.dart';
 import '../services/session/drive_session.dart';
+import '../services/storage/health_repository.dart';
 import '../services/storage/pulse_database.dart';
 import '../services/storage/trip_repository.dart';
 import '../services/storage/vehicle_repository.dart';
@@ -25,6 +28,7 @@ class AppServices {
     required this.obd,
     required this.recorder,
     required this.session,
+    required this.learning,
     required this.trips,
     required this.vehicles,
     required this.exporter,
@@ -37,6 +41,7 @@ class AppServices {
   final ObdController obd;
   final TripRecorder recorder;
   final DriveSession session;
+  final LearningService learning;
   final TripRepository trips;
   final VehicleRepository vehicles;
   final TripExporter exporter;
@@ -46,6 +51,7 @@ class AppServices {
 
   Future<void> dispose() async {
     auth.dispose();
+    learning.dispose();
     session.dispose();
     recorder.dispose();
     await obd.disconnect();
@@ -68,6 +74,8 @@ Future<AppServices> createAppServices({
   SessionTimings sessionTimings = const SessionTimings(),
   bool observeLifecycle = true,
   bool autoConnect = true,
+  WeatherSource weather = const OpenMeteo(),
+  bool isolates = true,
   Future<void> Function(List<String> paths)? share,
   Future<Directory> Function()? tempDir,
 }) async {
@@ -113,6 +121,13 @@ Future<AppServices> createAppServices({
     obd: obd,
     recorder: recorder,
     session: session,
+    learning: LearningService(
+      session: session,
+      trips: trips,
+      store: HealthRepository(database),
+      weather: weather,
+      background: isolates,
+    ),
     trips: trips,
     vehicles: vehicles,
     exporter: TripExporter(

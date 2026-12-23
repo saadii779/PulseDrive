@@ -64,6 +64,7 @@ class VehicleRepository {
       year: draft.year,
       transmission: draft.transmission,
       engineCc: draft.engineCc,
+      demo: draft.demo,
       createdAt: DateTime.now().toUtc(),
     );
     await _db.insert('vehicles', {...vehicle.toRow(), 'owner': _owner});
@@ -77,7 +78,11 @@ class VehicleRepository {
     whereArgs: [vehicle.id],
   );
 
+  /// A demo car takes its pretend drives with it.
   Future<void> delete(String id) async {
+    if ((await byId(id))?.demo ?? false) {
+      await _db.delete('trips', where: 'vehicle_id = ?', whereArgs: [id]);
+    }
     final count =
         Sqflite.firstIntValue(
           await _db.rawQuery(
@@ -89,6 +94,7 @@ class VehicleRepository {
     if (count > 0) throw VehicleInUseException(count);
     await _db.transaction((tx) async {
       await tx.delete('vehicles', where: 'id = ?', whereArgs: [id]);
+      await tx.delete('settings', where: 'key = ?', whereArgs: ['health:$id']);
       await tx.delete(
         'settings',
         where: 'key = ? AND value = ?',

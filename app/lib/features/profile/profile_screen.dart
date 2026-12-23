@@ -16,7 +16,9 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final state = AppScope.of(context);
-    final car = ServicesScope.of(context).session.selected;
+    final services = ServicesScope.of(context);
+    final car = services.session.selected;
+    final learning = services.learning;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       children: [
@@ -26,7 +28,7 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Language of alerts', style: text.titleMedium),
+              Text('Language of the health texts', style: text.titleMedium),
               const SizedBox(height: 12),
               SegmentedButton<AppLanguage>(
                 showSelectedIcon: false,
@@ -71,6 +73,23 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         if (car != null) ...[
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: learning,
+            builder: (context, _) => Panel(
+              padding: EdgeInsets.zero,
+              child: SwitchListTile(
+                title: Text('Outside temperature', style: text.titleMedium),
+                subtitle: Text(
+                  'Look it up on open-meteo.com when the car does not report it. '
+                  'Sends the date and rough area of a drive, nothing else.',
+                  style: text.bodyMedium,
+                ),
+                value: learning.weatherAllowed ?? false,
+                onChanged: learning.allowWeather,
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
           Panel(
             padding: EdgeInsets.zero,
