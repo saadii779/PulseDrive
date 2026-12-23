@@ -1,5 +1,26 @@
 # PulseDrive app: what is built and what is missing
 
+## 0. Rebuild, 22 Dec 2026 (read this first)
+
+The app is being rebuilt from an empty project, version **1.0.0-dev.1+10**. Everything
+below section 0 describes the **previous** app (v0.6.0, commit `f228558`), which is no
+longer in `app/`. It stays here as the list of what the rebuild must bring back.
+
+| Part of the new app | Code | Car or phone verified |
+|---|---|---|
+| Register, log in, log out, saved session (E10-US1) | Done, automated tests pass | No |
+| Email code and password reset (E10-US1, E10-US5) | Done, automated tests pass | No. Needs custom SMTP in Supabase first |
+| Home, Live, Health, Trips, Trouble codes, Profile | Screens with **sample data** only | No |
+| Adapter connection, recording, storage, export | Not built | No |
+| Fault checks and alerts | Not built | No |
+| Cloud backup | Not built | No |
+
+Look since 22 Dec 2026: light green theme, a four-part health ring around a Civic
+photo, and motion that stops by itself. Seen in test screenshots only, not on a phone.
+
+Known gap: trips are not stored yet. When they are, each trip must belong to the
+logged-in account, or a second account on the same phone would see them.
+
 State of the code on 18 Dec 2026, version **0.6.0+6**. Written by reading the code in this folder and comparing it with the acceptance criteria in `docs/USER_STORIES.md`. Update this file at the end of every epic.
 
 ## 1. Summary

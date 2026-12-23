@@ -49,14 +49,14 @@ flutter run
 | Background recording | Own Android foreground service (`RecordingService.kt`) with a wake lock |
 | Sharing recordings | CSV files through the Android share sheet (`share_plus`) |
 | Location | One coarse fix per trip (`geolocator`), for the weather lookup |
-| Login | Firebase Authentication (verified email), postponed |
+| Login | Supabase Auth (email and password), see `app/README.md` |
 | Cloud data | Supabase (PostgreSQL, row-level security, storage), postponed |
 | ML engine | Python (`ml/`), pandas, scikit-learn; laptop or Colab; models exported as JSON, evaluated in Dart from Step 5 |
 | Weather | Open-Meteo |
 
-Note: the report (V1.10) says Supabase is used for authentication. The team chose
-Firebase Authentication with Supabase data on 10 Dec 2026, so the report must be
-updated to match.
+Note: the app is being rebuilt from an empty project since 22 Dec 2026. This table
+is the target; `docs/APP_STATUS.md` says what is built. The previous app is in Git
+history at commit `f228558`.
 
 ## Acknowledgement
 
@@ -69,4 +69,5 @@ The report cites it as references [9] and [10].
 
 PulseDrive's own additions are the ambient-temperature and AC context, battery
 voltage (ATRV), CUSUM across trips and the four named fault families (E12–E15).
-Every ported file keeps a header comment naming its AutoPulseAI source.
+Every ported file keeps a header comment naming its AutoPulseAI source, and
+`docs/REUSE_FROM_AUTOPULSEAI.md` lists them.

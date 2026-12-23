@@ -4,7 +4,7 @@ PulseDrive is a final year project (BS Software Engineering, CUST Islamabad). A 
 
 - **Team:** Saad Afraz (lead; OBD, backend, integration), Rubab Zulfiqar (app UI), Sehar Mujtaba (ML). Supervisor: Mr. Zaheer Ahmed.
 - **Deadline:** 15 June 2027.
-- **Version:** 0.6.0 (Steps 1-5b done). **Nothing has been tested on a real car yet.**
+- **Version:** 1.0.0-dev.1, being rebuilt from an empty project since 22 Dec 2026. Built so far: login and screens with sample data. The previous app (v0.6.0) is in Git history at `f228558`. **Nothing has been tested on a real car yet.**
 
 The project was approved for its **context-aware** detection: it judges each reading against outside temperature, AC and driving state. Never simplify that to one fixed baseline or fixed thresholds.
 
@@ -27,9 +27,11 @@ If a document disagrees with the code, trust the code and tell Saad. `docs/APP_S
 - Work in small steps. End each with something that runs, what was tested, and what was not.
 - Never call something "done" or "working" on a car when only unit tests passed.
 
-## Build the existing app forward; do not rewrite it
+## The rebuild
 
-The code is tested and Saad's goal is to finish it **epic by epic**. Keep the structure, fill the gaps.
+On 22 Dec 2026 Saad decided to delete the old app and build a new one, with AutoPulseAI's look and flow as the reference. `ml/` and `docs/` stay. Login came first, at Saad's request. The epic rounds below still give the order for the rest. Reusing our own old code from `f228558` is fine when it fits.
+
+**Every file adapted from AutoPulseAI** goes into `docs/REUSE_FROM_AUTOPULSEAI.md` and keeps a credit header.
 
 Order by dependency, not by number (proposed 18 Dec 2026; confirm with Saad before Round 1):
 
@@ -61,8 +63,8 @@ Saad also wants four subagents: business analyst (compares stories with code, gu
 # App, from PulseDrive\app
 flutter pub get
 flutter analyze            # must report no issues
-flutter test               # 176 tests at v0.6.0
-flutter run                # Bluetooth needs a real phone, not the emulator
+flutter test
+flutter run --dart-define-from-file=supabase.json   # keys file is git-ignored; see app/README.md
 flutter build apk --release
 
 # ML, from PulseDrive\ml (venv is at PulseDrive\.venv, see ml/README.md to create it)
@@ -101,9 +103,9 @@ Flutter 3.47.1 is in `C:\src` (PATH has `C:\src\bin`). Android SDK platform 36, 
 - **Models:** ridge and condition median are the baseline, Random Forest is the comparison. LightGBM was dropped. No failure-date prediction.
 - **Training runs on a laptop or Colab**, never on the phone. The phone will only evaluate exported JSON.
 - **Detection:** three 5-second windows in a row make an event; CUSUM across trips finds slow drift; an alert comes from CUSUM, not from one spike.
-- **Login:** Firebase Authentication, with data in Supabase. (The report says Supabase Auth and must be updated.)
+- **Login:** Supabase Auth, email and password, as built on 18 Dec 2026 (this matches the report).
 - **AI assistant (FYP-II):** self-hosted open-source model with RAG, no fine-tuning.
-- **Theme:** the original PulseDrive theme in `app/lib/core/theme/`. New themes were tried and rejected.
+- **Look:** light green theme with the four-part health ring around a real Civic photo (Saad's pick, 22 Dec 2026, replacing the dark theme). Motion must show something real (a reading, a state, an arrival), stop by itself, and respect the phone's "remove animations" setting. Photo credit: `app/assets/car/CREDIT.txt` and About.
 - **Data:** the team's own cars, Arslan's Yaris recordings for development only, and a partner workshop for before/after-repair data.
 
 **Dropped, do not build:** subscription and billing, nearby-workshop finder, mechanic search, parts prices, repair-cost estimates, iOS.
