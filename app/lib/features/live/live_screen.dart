@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
 
-import '../../app_state.dart';
+import '../../core/services_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/gauge.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
 import '../../models/health.dart';
+import '../../models/trip.dart';
+import 'real_live.dart';
 
 class LiveScreen extends StatelessWidget {
   const LiveScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      showsSample(context) ? const _SampleLive() : const RealLive();
+}
+
+class _SampleLive extends StatelessWidget {
+  const _SampleLive();
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +123,18 @@ class LiveScreen extends StatelessWidget {
 }
 
 /// What the readings are judged against: driving state, outside heat and AC.
-class _Conditions extends StatelessWidget {
+class _Conditions extends StatefulWidget {
   const _Conditions();
 
   @override
+  State<_Conditions> createState() => _ConditionsState();
+}
+
+class _ConditionsState extends State<_Conditions> {
+  AcState _ac = AcState.unknown;
+
+  @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final text = Theme.of(context).textTheme;
     final outside = SampleData.context.outsideC;
     return Panel(
@@ -153,7 +169,7 @@ class _Conditions extends StatelessWidget {
             runSpacing: 8,
             children: [
               Text(
-                state.ac == AcState.unknown ? 'Is the AC on?' : 'AC',
+                _ac == AcState.unknown ? 'Is the AC on?' : 'AC',
                 style: text.bodyMedium!.copyWith(color: AppColors.text),
               ),
               SegmentedButton<AcState>(
@@ -163,9 +179,9 @@ class _Conditions extends StatelessWidget {
                   ButtonSegment(value: AcState.off, label: Text('Off')),
                   ButtonSegment(value: AcState.on, label: Text('On')),
                 ],
-                selected: {if (state.ac != AcState.unknown) state.ac},
+                selected: {if (_ac != AcState.unknown) _ac},
                 onSelectionChanged: (s) =>
-                    state.ac = s.firstOrNull ?? AcState.unknown,
+                    setState(() => _ac = s.firstOrNull ?? _ac),
               ),
             ],
           ),

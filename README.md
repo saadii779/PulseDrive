@@ -28,7 +28,7 @@ Supervisor: Mr. Zaheer Ahmed. Deadline: 15 June 2027.
    `flutter pub get` complains about the Dart SDK, switch to 3.47.1.
 2. An **Android phone** with Developer options and USB debugging on. Bluetooth
    Classic does not work in the emulator, so the phone is required from Step 2.
-3. Run the app (Step 3 phone test: `docs/PHONE_TEST_STEP3.md`; CSV format:
+3. Run the app (phone test: `docs/PHONE_TEST_CONNECTION.md`; CSV format:
    `docs/CSV_FORMAT.md`):
 
 ```powershell
@@ -36,7 +36,7 @@ cd PulseDrive\app
 flutter pub get
 flutter analyze
 flutter test
-flutter run
+flutter run --dart-define-from-file=supabase.json
 ```
 
 ## Technology (from the report, Chapter 1)

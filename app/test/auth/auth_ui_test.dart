@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulsedrive/main.dart';
 import 'package:pulsedrive/services/auth/auth_service.dart';
 
 import '../support/fake_auth.dart';
+import '../support/ui.dart';
 
 const _email = 'saad@example.com';
 
 Future<void> _open(WidgetTester tester, AuthService auth) async {
-  await tester.pumpWidget(PulseDriveApp(auth: auth));
+  await pumpApp(tester, auth: auth);
   await tester.pumpAndSettle();
 }
 

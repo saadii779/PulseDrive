@@ -15,6 +15,19 @@ Masab Tahir. Update this list in the same commit as any new reuse. It covers the
 | `features/auth/auth_widgets.dart` | `screens/auth/login_screen.dart` | Layout and field style only; own brand mark |
 | `features/auth/login_screen.dart` | `screens/auth/login_screen.dart` | The Login/Register switch only |
 
+These came back from our own v0.6.0 (`f228558`), where they were first adapted from
+AutoPulseAI:
+
+| PulseDrive file | AutoPulseAI part | What we changed |
+|---|---|---|
+| `app/lib/models/obd.dart` | `lib/models/obd.dart` | More signals, polling tiers, connection states |
+| `services/obd/bluetooth_transport.dart`, Kotlin `ElmBluetoothBridge.kt`, `MainActivity.kt` | Bluetooth Classic bridge | Runs without a screen, so recording survives closing the app |
+| `services/obd/elm327_client.dart`, `obd_parser.dart`, `obd_controller.dart` | OBD client, parser, controller | Read-only command list, reconnect, ignition-off state |
+| `services/driving/driving_state.dart` | Driving-context rules | Judges 5-second windows, as our training does |
+| `services/storage/pulse_database.dart`, `trip_repository.dart` | Local database layout | Own tables, upgrades, crash recovery, accounts |
+
+Each file's header says exactly what was taken.
+
 The Inter font files in `app/assets/fonts/` were copied from the same repository. Inter
 is a public font under the SIL Open Font License (`OFL.txt`).
 
@@ -29,6 +42,8 @@ The general flow: bottom tabs, and gauges on the Live screen. The colours, the h
 - Outside temperature, driving state and AC as context, with AC unknown until tapped.
 - Health screens for the four fault families, the health ring, the normal-range bar, the
   trip-by-trip drift chart and the trip graphs.
+- Trip recorder, 5-second windows, readings check, CSV export, VIN check, the foreground
+  recording service, the app-owned engine (`PulseEngine.kt`) and the simulated car.
 - Alerts in Urdu.
 
 ## From elsewhere

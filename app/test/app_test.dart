@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulsedrive/app_state.dart';
 import 'package:pulsedrive/core/widgets/car_photo.dart';
 import 'package:pulsedrive/core/widgets/gauge.dart';
 import 'package:pulsedrive/data/sample_data.dart';
-import 'package:pulsedrive/main.dart';
-import 'package:pulsedrive/services/auth/auth_service.dart';
 import 'package:pulsedrive/models/health.dart';
+
+import 'support/ui.dart';
 
 Future<void> open(WidgetTester tester, String tab) async {
   await tester.tap(
@@ -17,7 +16,7 @@ Future<void> open(WidgetTester tester, String tab) async {
 
 void main() {
   testWidgets('every tab says its numbers are sample data', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     for (final tab in ['Home', 'Live', 'Health', 'Trips', 'Profile']) {
       await open(tester, tab);
       expect(find.text('Sample data, not from a car'), findsOneWidget);
@@ -25,18 +24,16 @@ void main() {
   });
 
   testWidgets('AC is unknown until someone taps it', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await open(tester, 'Live');
     expect(find.text('Is the AC on?'), findsOneWidget);
     await tester.tap(find.text('On'));
     await tester.pumpAndSettle();
     expect(find.text('Is the AC on?'), findsNothing);
-    final scope = tester.widget<AppScope>(find.byType(AppScope));
-    expect(scope.notifier!.ac, AcState.on);
   });
 
   testWidgets('an alert opens with its next step and evidence', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Radiator fan may be weak'));
     await tester.pumpAndSettle();
@@ -47,7 +44,7 @@ void main() {
   });
 
   testWidgets('alerts switch to Urdu, right to left', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await open(tester, 'Profile');
     await tester.tap(find.text('اردو'));
     await tester.pumpAndSettle();
@@ -57,15 +54,15 @@ void main() {
     expect(widget.textDirection, TextDirection.rtl);
   });
 
-  testWidgets('Connect says the car link is not built yet', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+  testWidgets('Connect asks for the car first', (tester) async {
+    await pumpApp(tester);
     await tester.tap(find.text('Connect'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('only shows the screens'), findsOneWidget);
+    expect(find.text('Which car is this?'), findsOneWidget);
   });
 
   testWidgets('back returns to Home before leaving the app', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await open(tester, 'Trips');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -95,7 +92,7 @@ void main() {
   });
 
   testWidgets('each part of the ring opens its own system', (tester) async {
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await tester.pumpAndSettle();
     for (final (label, detail) in [
       ('Battery', 'Charging as usual'),
@@ -116,7 +113,7 @@ void main() {
     tester,
   ) async {
     bool arrives() => tester.widget<CarPhoto>(find.byType(CarPhoto)).arrive;
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await tester.pumpAndSettle();
     expect(arrives(), isTrue);
     await tester.tap(find.text('Live'));
@@ -130,7 +127,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     await tester.pump();
     expect(tester.hasRunningAnimations, isFalse);
   });
@@ -164,7 +161,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(PulseDriveApp(auth: DisabledAuthService()));
+    await pumpApp(tester);
     for (final tab in ['Home', 'Live', 'Health', 'Trips', 'Profile']) {
       await open(tester, tab);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));

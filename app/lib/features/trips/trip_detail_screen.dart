@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/panel.dart';
 import '../../data/sample_data.dart';
-import '../../models/trip.dart';
+import '../../models/sample_trip.dart';
 import '../health/health_detail_screen.dart';
 import 'signal_chart.dart';
+import 'state_bar.dart';
 import 'trips_screen.dart';
 
 class TripDetailScreen extends StatelessWidget {
@@ -40,7 +41,7 @@ class TripDetailScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 16),
-          StateBar(trip.stateMinutes),
+          StateBar(sampleStates(trip)),
           if (flagged != null) ...[
             const SizedBox(height: 20),
             Panel(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/services_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bi_text.dart';
 import '../../core/widgets/motion.dart';
@@ -9,6 +10,7 @@ import '../../models/health.dart';
 import '../codes/codes_screen.dart';
 import '../health/health_detail_screen.dart';
 import 'connect_sheet.dart';
+import 'drive_status.dart';
 import 'health_ring.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -20,6 +22,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final services = ServicesScope.of(context);
+    final sample = showsSample(context);
+    final car = services.session.selected;
     final attention = SampleData.health
         .where((h) => h.state == HealthState.attention)
         .toList();
@@ -33,7 +38,10 @@ class HomeScreen extends StatelessWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            Text(SampleData.carName, style: text.headlineSmall),
+            Text(
+              sample ? SampleData.carName : car!.name,
+              style: text.headlineSmall,
+            ),
             PressScale(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
@@ -42,29 +50,34 @@ class HomeScreen extends StatelessWidget {
                 ),
                 onPressed: () => showConnectSheet(context),
                 icon: const Icon(Icons.bluetooth_rounded, size: 19),
-                label: const Text('Connect'),
+                label: Text(
+                  sample ? 'Connect' : linkLabel(services.obd.status),
+                ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        HealthRing(health: SampleData.health, arrive: arrive),
-        const SizedBox(height: 22),
-        for (final h in attention) _AlertText(h),
-        if (attention.isEmpty)
-          Text(
-            'Nothing unusual so far',
-            textAlign: TextAlign.center,
-            style: text.headlineSmall,
-          ),
-        const SizedBox(height: 16),
-        PressScale(
-          child: FilledButton.icon(
-            onPressed: () => showConnectSheet(context),
-            icon: const Icon(Icons.fiber_manual_record, size: 18),
-            label: const Text('Record drive'),
-          ),
+        HealthRing(
+          // A new ring for a new car, so it fills again from the start.
+          key: ValueKey(sample ? null : car!.id),
+          health: sample ? SampleData.health : FamilyHealth.unchecked,
+          arrive: arrive,
+          civic: sample || car!.model.toLowerCase().contains('civic'),
         ),
+        const SizedBox(height: 22),
+        if (sample) ...[
+          for (final h in attention) _AlertText(h),
+          const SizedBox(height: 16),
+          PressScale(
+            child: FilledButton.icon(
+              onPressed: () => showConnectSheet(context),
+              icon: const Icon(Icons.fiber_manual_record, size: 18),
+              label: const Text('Record drive'),
+            ),
+          ),
+        ] else
+          const DriveStatus(),
         const SizedBox(height: 12),
         Panel(
           onTap: () => Navigator.push(
@@ -81,7 +94,9 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Text('Trouble codes', style: text.titleMedium),
                     Text(
-                      '${SampleData.codes.length} found in the last check',
+                      sample
+                          ? '${SampleData.codes.length} found in the last check'
+                          : 'Read at the start of every drive',
                       style: text.bodyMedium,
                     ),
                   ],

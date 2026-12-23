@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/motion.dart';
-import '../../models/trip.dart';
+import '../../models/sample_trip.dart';
 
 /// One signal over a trip, on top of the band that was normal for the car.
 /// A missing reading breaks the line; nothing is drawn across it.

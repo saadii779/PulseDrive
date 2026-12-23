@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
+import '../../core/services_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/panel.dart';
-import '../../data/sample_data.dart';
 import '../../models/health.dart';
 import '../auth/auth_gate.dart';
 import '../auth/auth_widgets.dart';
+import '../cars/cars_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -15,6 +16,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final state = AppScope.of(context);
+    final car = ServicesScope.of(context).session.selected;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       children: [
@@ -50,7 +52,11 @@ class ProfileScreen extends StatelessWidget {
                 context,
                 Icons.directions_car_outlined,
                 'My cars',
-                SampleData.carName,
+                car?.name ?? 'Add your car',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const CarsScreen()),
+                ),
               ),
               const Divider(),
               const _AccountRow(),
@@ -64,6 +70,21 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (car != null) ...[
+          const SizedBox(height: 12),
+          Panel(
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              title: Text('Show sample data', style: text.titleMedium),
+              subtitle: Text(
+                'For showing the finished look. Your own trips are kept.',
+                style: text.bodyMedium,
+              ),
+              value: showsSample(context),
+              onChanged: (on) => state.sample = on ? true : null,
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         Panel(
           onTap: () =>
@@ -104,24 +125,38 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, IconData icon, String title, String sub) {
+  Widget _row(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String sub, {
+    VoidCallback? onTap,
+  }) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.primary),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: text.titleMedium),
-                Text(sub, style: text.bodyMedium),
-              ],
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.primary),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: text.titleMedium),
+                  Text(sub, style: text.bodyMedium),
+                ],
+              ),
             ),
-          ),
-        ],
+            if (onTap != null)
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSoft,
+              ),
+          ],
+        ),
       ),
     );
   }
