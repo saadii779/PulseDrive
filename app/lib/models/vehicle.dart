@@ -15,6 +15,9 @@ class Vehicle {
   final String? adapterName;
   final DateTime createdAt;
 
+  /// A pretend car with generated drives, for showing the fault checks.
+  final bool demo;
+
   const Vehicle({
     required this.id,
     required this.name,
@@ -27,6 +30,7 @@ class Vehicle {
     this.vin,
     this.adapterAddress,
     this.adapterName,
+    this.demo = false,
   });
 
   Vehicle copyWith({
@@ -53,6 +57,7 @@ class Vehicle {
         ? adapterAddress()
         : this.adapterAddress,
     adapterName: adapterName != null ? adapterName() : this.adapterName,
+    demo: demo,
   );
 
   Map<String, Object?> toRow() => {
@@ -67,6 +72,7 @@ class Vehicle {
     'adapter_address': adapterAddress,
     'adapter_name': adapterName,
     'created_at': createdAt.millisecondsSinceEpoch,
+    'demo': demo ? 1 : 0,
   };
 
   factory Vehicle.fromRow(Map<String, Object?> row) => Vehicle(
@@ -84,6 +90,7 @@ class Vehicle {
       row['created_at']! as int,
       isUtc: true,
     ),
+    demo: row['demo'] == 1,
   );
 }
 
@@ -95,6 +102,7 @@ class VehicleDraft {
   final int year;
   final Transmission transmission;
   final int? engineCc;
+  final bool demo;
 
   const VehicleDraft({
     required this.name,
@@ -103,5 +111,6 @@ class VehicleDraft {
     required this.year,
     required this.transmission,
     this.engineCc,
+    this.demo = false,
   });
 }

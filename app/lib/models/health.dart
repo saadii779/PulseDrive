@@ -139,3 +139,6 @@ class DriveContext {
   final double? outsideC;
   final Bi state;
 }
+
+/// How soon an alert needs a mechanic (E5-US5).
+enum Severity { low, medium, high }

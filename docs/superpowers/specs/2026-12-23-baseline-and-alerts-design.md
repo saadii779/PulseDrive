@@ -1,5 +1,9 @@
 # Baselining, fault checks and alerts on the phone
 
+**Status, 23 Dec 2026: FYP-II.** Saad moved anomaly detection to FYP-II. The FYP-I app has the
+baselining only (branch `claude/baselining`). This branch keeps the detection engine, its tests
+and the start of alert storage. No screen uses them yet.
+
 Date: 23 Dec 2026. Epics: E4, E5 (US1, US2, US5, US6), E3-US1, E12 to E15.
 Built and tested against generated drives only. **Nothing here has been checked on a real car.**
 

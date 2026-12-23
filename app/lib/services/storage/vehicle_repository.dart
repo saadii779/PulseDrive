@@ -64,6 +64,7 @@ class VehicleRepository {
       year: draft.year,
       transmission: draft.transmission,
       engineCc: draft.engineCc,
+      demo: draft.demo,
       createdAt: DateTime.now().toUtc(),
     );
     await _db.insert('vehicles', {...vehicle.toRow(), 'owner': _owner});
@@ -89,6 +90,7 @@ class VehicleRepository {
     if (count > 0) throw VehicleInUseException(count);
     await _db.transaction((tx) async {
       await tx.delete('vehicles', where: 'id = ?', whereArgs: [id]);
+      await tx.delete('settings', where: 'key = ?', whereArgs: ['health:$id']);
       await tx.delete(
         'settings',
         where: 'key = ? AND value = ?',
