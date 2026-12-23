@@ -20,7 +20,7 @@ longer in `app/`. It stays here as the list of what the rebuild must bring back.
 | Simulated car, for trying the app without an adapter | Done, automated tests pass | No |
 | Baselining: learn each car's normal on the phone (E4) | Done, tested on generated drives only | No |
 | Outside temperature from Open-Meteo, after the owner agrees (E3-US1) | Done, tests use a made-up answer; the app itself has never called the service | No |
-| Demo car with pretend drives | Done, automated tests pass | No |
+| Demo car with pretend drives | Done, automated tests pass. On 23 Dec 2026 it learnt all four systems in the Android 12 emulator and kept them after the app was closed | No |
 | Fault detection and alerts | FYP-II. Engine kept on branch `claude/fault-checks`, no screens | No |
 | Cloud backup | Not built | No |
 
