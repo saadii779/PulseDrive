@@ -15,7 +15,7 @@ longer in `app/`. It stays here as the list of what the rebuild must bring back.
 | Reading trouble codes (E2) | Codes only. Their meanings are not built | No |
 | AC button, driving state (E3) | Done. The passenger's Correct/Wrong check has no screen yet | No |
 | Automatic recording, trips, graphs, tags, CSV export (E6) | Done, automated tests pass | No |
-| Recording with the screen locked or the app swiped away | Written and type-checked. **Never built or run on Android** | No |
+| Recording with the screen locked or the app swiped away | Swiped away: worked in the Android 12 emulator on 23 Dec 2026 (one trip, 4 min, longest gap 3.9 s, simulated car). Screen lock: not tried | No |
 | Separate cars and trips per account | Done, automated tests pass | No |
 | Simulated car, for trying the app without an adapter | Done, automated tests pass | No |
 | Fault checks and alerts | Not built | No |

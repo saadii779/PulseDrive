@@ -1,7 +1,7 @@
 # Connection and recording in the rebuilt app
 
-22 Dec 2026. Epics E1, E2 (reading only), E3, E6. Code done, **not run on a phone or a
-car**.
+22 Dec 2026. Epics E1, E2 (reading only), E3, E6. Code done, run once in the
+emulator with the simulated car, **not on a phone or a car**.
 
 ## What changed from v0.6.0
 
