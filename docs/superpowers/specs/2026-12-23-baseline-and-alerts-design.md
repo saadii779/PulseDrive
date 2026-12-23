@@ -52,8 +52,10 @@ few drives and never below a floor. A group whose tolerance is wider than the sm
 fault worth finding is not scored.
 
 **Alert.** CUSUM (slack 0.5, limit 5) on each group's per-drive difference in tolerance
-units. One drive counts at most 3 units, so no single drive can raise an alert: at the
-default sensitivity it takes at least two bad drives. Sensitivity changes only the limit.
+units. One drive counts at most 3 units, and the middle of the last three drives must be
+off by at least half the smallest fault, so one drive can never raise an alert: it takes at
+least two. Sensitivity changes only the CUSUM limit. An alert closes after three drives in
+a row close to normal.
 
 **New conditions.** Summer or AC use is outside a winter baseline, so those windows are
 "not judged". Once a new condition has enough windows on clean drives while that check is
